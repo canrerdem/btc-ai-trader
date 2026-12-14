@@ -20,9 +20,10 @@ function selectRecommendedInstrument(x){
  loadNews();
  fundamentals();
  $('recommendationDetail').hidden=true;
+ window.runMarketBacktest?.();
  window.scrollTo({top:0,behavior:'smooth'});
 }
-window.selectRecommendedInstrument=selectRecommendedInstrument;
+window.selectRecommendedInstrument=selectRecommendedInstrument;window.getSelectedMarketInstrument=()=>({market,symbol});
 function ema(a,p){let k=2/(p+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o}function rsi(a,p=14){let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}function macd(a){let x=ema(a,12),y=ema(a,26),m=a.map((v,i)=>x[i]-y[i]),s=ema(m,9);return[m.at(-1),s.at(-1)]}
 function init(){if(!window.LightweightCharts)return;chart=LightweightCharts.createChart($('chart'),{width:$('chart').clientWidth,height:270,layout:{background:{color:'transparent'},textColor:'#9aa8bf'},grid:{vertLines:{color:'#1b2940'},horzLines:{color:'#1b2940'}},timeScale:{timeVisible:true}});series=chart.addCandlestickSeries({upColor:'#25d695',downColor:'#ff647c',borderUpColor:'#25d695',borderDownColor:'#ff647c',wickUpColor:'#25d695',wickDownColor:'#ff647c'});addEventListener('resize',()=>chart.applyOptions({width:$('chart').clientWidth}))}
 async function getBars(){if(market==='crypto'){let interval=tf==='15min'?'15m':tf==='1h'?'1h':tf==='4h'?'4h':'1d';let r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+symbol+'&interval='+interval+'&limit=220');if(!r.ok)throw Error('Binance mum verisi alınamadı');return(await r.json()).map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
