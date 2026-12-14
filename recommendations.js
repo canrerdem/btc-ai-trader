@@ -45,7 +45,7 @@ function render(rows,errors){
   [['Giriş',x.entry],['Stop',x.stop],['Hedef',x.target]].forEach(([k,v])=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=k;b.textContent=fmt(v);d.append(s,b);levels.append(d)});
   const why=document.createElement('p');why.className='muted';why.textContent='RSI '+x.rsi.toFixed(1)+' · '+x.reasons.join(' / ');
   const foot=document.createElement('small');foot.className='muted';foot.textContent='15 dk mum · Risk/getiri 1:1,5 · '+x.time;
-  card.append(head,levels,why,foot);card.setAttribute('role','button');card.tabIndex=0;card.title='Grafik ve detaylı analiz için dokun';card.addEventListener('click',()=>openDetail(x));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(x)}});list.append(card);
+  card.append(head,levels,why,foot);card.setAttribute('role','button');card.tabIndex=0;card.title='Grafik ve detaylı analiz için dokun';const selectAll=()=>{window.selectRecommendedInstrument?.(x);};card.addEventListener('click',selectAll);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectAll()}});list.append(card);
  }
  if(errors.length){const p=document.createElement('p');p.className='notice';p.textContent='Eksik veri: '+errors.join(' · ');list.append(p)}
  if(valid.length){const p=document.createElement('p');p.className='notice';p.textContent='Bunlar teknik tarama adaylarıdır; haber/ekonomik takvim teyidi ve ayrı geçmiş test olmadan işlem önerisi sayılmaz. Mevcut BTC stratejisinin test dışı sonucu negatiftir.';list.append(p)}
