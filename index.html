@@ -9,4 +9,29 @@
 <section class="card"><div class="row"><h2 class="title">Türkçe piyasa haberleri</h2><small id="newsTag">Seçili piyasaya göre</small></div><div id="news" class="news">Haberler yükleniyor…</div></section>
 <section class="card"><h2 class="title">Veri sağlayıcı ayarları</h2><div class="keyrow"><div class="field"><label for="tdkey">Twelve Data API anahtarı · Forex / altın / endeks / hisse</label><input id="tdkey" type="password" placeholder="API anahtarını buraya gir"></div><div class="field"><label for="fhkey">Finnhub API anahtarı · Haberler / hisse temel verileri</label><input id="fhkey" type="password" placeholder="API anahtarını buraya gir"></div><button id="saveKeys">Anahtarları bu cihazda kaydet</button></div><div class="notice">Anahtarlar yalnızca bu tarayıcının yerel depolamasında tutulur; tarayıcı tarafında kullanıldıkları için gizli kabul edilmemelidir. Ücretsiz API planları gecikme, sembol ve istek sınırları içerebilir.</div><div id="fundamentals" class="muted" style="margin-top:10px">Hisse seçildiğinde destekleniyorsa temel finansal veriler gösterilir. Forex ve emtialarda şirket bilançosu bulunmaz.</div></section>
 <section class="card"><div class="row"><h2 class="title">Bildirimler</h2><button id="notify">Bildirim izni ver</button></div><p class="muted">Bu sürüm uygulama açıkken fırsat bildirimi verir. iOS arka plan bildirimleri için ayrıca Web Push sunucusu kurulmalıdır.</p></section>
-<div class="foot">Veri sağlayıcısının kapsamı ve gecikmesi enstrümana göre değişir. Binance Spot fiyatı XM CFD kotasyonuyla birebir aynı olmayabilir. Bu uygulama yatırım tavsiyesi değildir; işlemleri kendin onayla.</div><script src="app.js?v=2"></script></body></html>
+<div class="foot">Veri sağlayıcısının kapsamı ve gecikmesi enstrümana göre değişir. Binance Spot fiyatı XM CFD kotasyonuyla birebir aynı olmayabilir. Bu uygulama yatırım tavsiyesi değildir; işlemleri kendin onayla.</div><script>
+/* Dropdown safety fallback: keep the instrument list usable even if app.js fails. */
+(function(){
+ const sets={
+ crypto:[['BTCUSDT','Bitcoin'],['ETHUSDT','Ethereum'],['BNBUSDT','BNB'],['SOLUSDT','Solana'],['XRPUSDT','XRP'],['ADAUSDT','Cardano'],['DOGEUSDT','Dogecoin'],['AVAXUSDT','Avalanche'],['LINKUSDT','Chainlink'],['TONUSDT','Toncoin']],
+ forex:[['EUR/USD','EUR/USD'],['GBP/USD','GBP/USD'],['USD/JPY','USD/JPY'],['USD/CHF','USD/CHF'],['AUD/USD','AUD/USD'],['USD/CAD','USD/CAD'],['NZD/USD','NZD/USD'],['EUR/GBP','EUR/GBP'],['EUR/JPY','EUR/JPY']],
+ metals:[['XAU/USD','Altın · XAU/USD'],['XAG/USD','Gümüş · XAG/USD']],
+ turkey:[['USD/TRY','Dolar/TL'],['EUR/TRY','Euro/TL'],['GBP/TRY','Sterlin/TL']],
+ indices:[['SPX','S&P 500'],['NDX','Nasdaq 100'],['DJI','Dow Jones'],['DAX','DAX'],['FTSE','FTSE 100']],
+ stocks:[['AAPL','Apple'],['MSFT','Microsoft'],['NVDA','Nvidia'],['GOOGL','Alphabet'],['AMZN','Amazon'],['TSLA','Tesla'],['META','Meta']],
+ commodities:[['WTI/USD','WTI Petrol'],['BRENT/USD','Brent Petrol'],['NATGAS/USD','Doğalgaz']]
+ };
+ const m=document.getElementById('market'),s=document.getElementById('symbol');
+ if(!m||!s)return;
+ function fill(){
+  const items=sets[m.value]||sets.crypto;
+  const old=s.value;
+  s.replaceChildren();
+  items.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;s.appendChild(o)});
+  if(items.some(x=>x[0]===old))s.value=old;
+ }
+ if(!s.options.length)fill();
+ m.addEventListener('change',fill);
+})();
+</script>
+<script src="app.js?v=3"></script></body></html>
