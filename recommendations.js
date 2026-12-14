@@ -75,7 +75,7 @@ async function detailBars(x,tf){
  return d.values.slice().reverse().map(z=>({time:Math.floor(new Date(z.datetime+'Z').getTime()/1000),open:+z.open,high:+z.high,low:+z.low,close:+z.close}));
 }
 async function openDetail(x){
- selected=x;const panel=$('recommendationDetail');panel.hidden=false;
+ selected=x;window.selectRecommendedInstrument?.(x);const panel=$('recommendationDetail');panel.hidden=false;
  $('detailTitle').textContent=x.name+' · '+x.symbol+' — Detaylı analiz';
  panel.scrollIntoView({behavior:'smooth',block:'start'});
  if(!detailChart&&window.LightweightCharts){
