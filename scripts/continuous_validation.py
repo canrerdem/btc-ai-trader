@@ -4,7 +4,7 @@ import argparse, itertools, json, math, os, time
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 
-BASE = "https://api.binance.com/api/v3/klines"
+BASE = "https://data-api.binance.vision/api/v3/klines"
 FEE_AND_SLIPPAGE = 0.003  # round-trip estimate: 0.30% of notional
 RISK_FRACTION = 0.005     # risk 0.50% of equity at the initial stop
 MAX_NOTIONAL = 1.0        # spot only; no leverage
