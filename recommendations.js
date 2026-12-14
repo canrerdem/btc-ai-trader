@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const btn=$('scanRecommendations'),status=$('recommendationStatus'),list=$('recommendationList');
 if(!btn||!status||!list)return;
 const crypto=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'];
+let selected=null,detailTf='15m',detailChart=null,detailSeries=null;
 const other=[['XAU/USD','Altın'],['EUR/USD','EUR/USD'],['USD/JPY','USD/JPY'],['AAPL','Apple']];
 const fmt=(n)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:5});
 const ema=(a,p)=>{const k=2/(p+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o};
@@ -44,7 +45,7 @@ function render(rows,errors){
   [['Giriş',x.entry],['Stop',x.stop],['Hedef',x.target]].forEach(([k,v])=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=k;b.textContent=fmt(v);d.append(s,b);levels.append(d)});
   const why=document.createElement('p');why.className='muted';why.textContent='RSI '+x.rsi.toFixed(1)+' · '+x.reasons.join(' / ');
   const foot=document.createElement('small');foot.className='muted';foot.textContent='15 dk mum · Risk/getiri 1:1,5 · '+x.time;
-  card.append(head,levels,why,foot);list.append(card);
+  card.append(head,levels,why,foot);card.setAttribute('role','button');card.tabIndex=0;card.title='Grafik ve detaylı analiz için dokun';card.addEventListener('click',()=>openDetail(x));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(x)}});list.append(card);
  }
  if(errors.length){const p=document.createElement('p');p.className='notice';p.textContent='Eksik veri: '+errors.join(' · ');list.append(p)}
  if(valid.length){const p=document.createElement('p');p.className='notice';p.textContent='Bunlar teknik tarama adaylarıdır; haber/ekonomik takvim teyidi ve ayrı geçmiş test olmadan işlem önerisi sayılmaz. Mevcut BTC stratejisinin test dışı sonucu negatiftir.';list.append(p)}
@@ -58,5 +59,50 @@ async function scan(){
  else errors.push('Altın, forex ve hisse taraması için Twelve Data anahtarı gerekli.');
  render(rows,errors);status.textContent='Tarama tamamlandı · '+new Date().toLocaleString('tr-TR')+' · '+rows.length+' enstrüman incelendi';btn.disabled=false;
 }
+
+async function detailBars(x,tf){
+ const key=localStorage.getItem('tdkey')||'';
+ if(x.market==='Kripto'){
+  const interval=tf==='15m'?'15m':tf==='1h'?'1h':tf==='4h'?'4h':'1d';
+  const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(x.symbol)+'&interval='+interval+'&limit=220');
+  if(!r.ok)throw Error('Binance mum verisi alınamadı');
+  const d=await r.json();return d.slice(0,-1).map(z=>({time:z[0]/1000,open:+z[1],high:+z[2],low:+z[3],close:+z[4]}));
+ }
+ if(!key)throw Error('Twelve Data API anahtarı gerekli.');
+ const interval=tf==='15m'?'15min':tf==='1h'?'1h':tf==='4h'?'4h':'1day';
+ const r=await fetch('https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(x.symbol)+'&interval='+interval+'&outputsize=220&apikey='+encodeURIComponent(key));
+ const d=await r.json();if(!d.values)throw Error(d.message||'Mum verisi alınamadı');
+ return d.values.slice().reverse().map(z=>({time:Math.floor(new Date(z.datetime+'Z').getTime()/1000),open:+z.open,high:+z.high,low:+z.low,close:+z.close}));
+}
+async function openDetail(x){
+ selected=x;const panel=$('recommendationDetail');panel.hidden=false;
+ $('detailTitle').textContent=x.name+' · '+x.symbol+' — Detaylı analiz';
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+ if(!detailChart&&window.LightweightCharts){
+  detailChart=LightweightCharts.createChart($('detailChart'),{width:$('detailChart').clientWidth,height:280,layout:{background:{color:'transparent'},textColor:'#9aa8bf'},grid:{vertLines:{color:'#1b2940'},horzLines:{color:'#1b2940'}},timeScale:{timeVisible:true}});
+  detailSeries=detailChart.addCandlestickSeries({upColor:'#25d695',downColor:'#ff647c',borderUpColor:'#25d695',borderDownColor:'#ff647c',wickUpColor:'#25d695',wickDownColor:'#ff647c'});
+  addEventListener('resize',()=>detailChart.applyOptions({width:$('detailChart').clientWidth}));
+ }
+ await refreshDetail();
+}
+async function refreshDetail(){
+ if(!selected)return;
+ $('detailSignal').textContent='Grafik ve göstergeler güncelleniyor…';
+ try{
+  const bars=await detailBars(selected,detailTf);if(!detailSeries)throw Error('Grafik kütüphanesi yüklenemedi.');
+  detailSeries.setData(bars);detailChart.timeScale().fitContent();
+  const c=bars.map(z=>z.close),last=c.at(-1),e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),m12=ema(c,12),m26=ema(c,26),mac=m12.at(-1)-m26.at(-1),sig=ema(m12.map((v,i)=>v-m26[i]),9).at(-1);
+  let g=0,l=0;for(let i=c.length-14;i<c.length;i++){const d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}
+  const rsi=l===0?100:100-100/(1+g/l),atr=bars.slice(-14).reduce((s,z)=>s+Math.max(z.high-z.low,Math.abs(z.high-z.close),Math.abs(z.low-z.close)),0)/14;
+  $('detailPrice').innerHTML='<div class="price">'+fmt(last)+'</div><div class="muted">Son mum kapanışı · '+new Date(bars.at(-1).time*1000).toLocaleString('tr-TR')+'</div>';
+  $('detailRsi').textContent=rsi.toFixed(1);$('detailMacd').textContent=(mac-sig).toFixed(6);$('detailEma').textContent=fmt(e20)+' / '+fmt(e50);$('detailAtr').textContent=fmt(atr);
+  const bias=last>e20&&e20>e50&&mac>sig?'Yukarı yönlü teknik görünüm':last<e20&&e20<e50&&mac<sig?'Aşağı yönlü teknik görünüm':'Karışık görünüm — teyit bekle';
+  $('detailSignal').textContent=bias+' · RSI '+rsi.toFixed(1)+' · Veri '+detailTf+' zaman diliminde yenilendi. Bu teknik göstergeler tek başına al/sat kararı değildir.';
+ }catch(e){$('detailSignal').textContent='Detay verisi alınamadı: '+e.message}
+}
+$('closeDetail')?.addEventListener('click',()=>{$('recommendationDetail').hidden=true});
+document.querySelectorAll('[data-detail-tf]').forEach(b=>b.addEventListener('click',()=>{detailTf=b.dataset.detailTf;document.querySelectorAll('[data-detail-tf]').forEach(z=>z.classList.toggle('active',z===b));refreshDetail()}));
+$('refreshDetail')?.addEventListener('click',refreshDetail);
+
 btn.addEventListener('click',scan);
 })();
