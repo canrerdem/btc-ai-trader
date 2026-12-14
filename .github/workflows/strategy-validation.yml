@@ -1,0 +1,43 @@
+name: Continuous strategy validation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/continuous_validation.py"
+      - ".github/workflows/strategy-validation.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: strategy-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run walk-forward demo tests
+        run: python scripts/continuous_validation.py --days 180
+      - name: Publish latest report to Pages source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/latest.json
+          if git diff --cached --quiet; then
+            echo "Report unchanged; no commit needed."
+          else
+            git commit -m "Update scheduled strategy validation report"
+            git push
+          fi
