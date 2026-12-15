@@ -55,25 +55,34 @@
  <button id="tontikReload" type="button" style="width:100%;margin-top:8px">Raporu yenile</button>
  <p class="notice">Tontik sohbeti Gemini kullanmadan, kendi teknik analiz raporları ve doğrulanmış model sonuçları üzerinden çalışır.</p>
 </section>
-<script src="app.js?v=19"></script><script src="tontik-data.js?v=1"></script><script>
-(function(){
- try{
-  var d=window.TONTIK_DATA||{},r=d.report,rows=r&&Array.isArray(r.results)?r.results:[];
-  var status=document.getElementById('tontikBoardStatus'),box=document.getElementById('tontikBoardRows'),model=document.getElementById('tontikBoardModel');
-  if(!status||!box)return;
-  if(!rows.length){status.textContent='Tarama raporu bu sürümde boş. Sonraki otomatik tarama bekleniyor.';return;}
+<script src="app.js?v=19"></script><script src="tontik-data.js?v=2"></script><script>
+(async function(){
+ const status=document.getElementById('tontikBoardStatus'),box=document.getElementById('tontikBoardRows'),model=document.getElementById('tontikBoardModel');
+ if(!status||!box)return;
+ function draw(d){
+  const r=d&&d.report,rows=r&&Array.isArray(r.results)?r.results:[];
+  if(!rows.length)throw new Error('Rapor dosyası boş veya beklenen formatta değil.');
   status.textContent='Son güncelleme: '+new Date(r.generatedAt).toLocaleString('tr-TR')+' · '+rows.length+' analiz · '+(r.provider||'Piyasa verisi');
-  box.innerHTML='';
-  rows.forEach(function(x){
-   var line=document.createElement('div');
-   line.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px solid #26334c;font-size:13px';
-   var left=document.createElement('span'),right=document.createElement('b');
+  box.replaceChildren();
+  rows.forEach(x=>{
+   const line=document.createElement('div'),left=document.createElement('span'),right=document.createElement('b');
+   line.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px solid #26334c;font-size:13px;flex-wrap:wrap';
    left.textContent=x.symbol+' · '+String(x.interval||'').toUpperCase()+' · '+Number(x.price).toLocaleString('en-US');
    right.textContent=(x.signal||'—')+' · '+(x.score??'—')+'/90';
-   line.appendChild(left);line.appendChild(right);box.appendChild(line);
+   line.append(left,right);box.append(line);
   });
-  var t=d.training||{};
-  if(model)model.textContent=t.promoted?'Model: bağımsız test eşiğini geçti.':t.status==='REJECTED_CANDIDATE'?'Model aday testi geçemedi ('+((t.validation?.balancedAccuracy||0)*100).toFixed(2)+'%); canlı tahmin motorunda kullanılmıyor.':'Model doğrulaması bekleniyor.';
- }catch(e){var s=document.getElementById('tontikBoardStatus');if(s)s.textContent='Ekran verisi oluşturulamadı: '+e.message;}
+  const t=d.training||{};
+  if(model)model.textContent=t.promoted?'Model: bağımsız test eşiğini geçti.':t.status==='REJECTED_CANDIDATE'?'Model aday testi geçemedi ('+((t.validation?.balancedAccuracy||0)*100).toFixed(2)+'%); canlı model olarak kullanılmıyor.':'Model doğrulaması bekleniyor.';
+ }
+ try{
+  let data=window.TONTIK_DATA;
+  if(!data||!data.report||!Array.isArray(data.report.results)){
+   status.textContent='Veri paketi alınamadı; rapor dosyasından yeniden deneniyor…';
+   const response=await fetch('/btc-ai-trader/tontik-report.json?v='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('Rapor HTTP '+response.status);
+   data={report:await response.json(),training:null};
+  }
+  draw(data);
+ }catch(e){status.textContent='Tontik veri hatası: '+e.message;box.replaceChildren();if(model)model.textContent='Tarama verisi yüklenemedi.';console.error('Tontik board:',e);}
 })();
-</script><script src="tontik.js?v=7"></script><script src="backtest.js?v=9"></script><script src="validation.js?v=4"></script><script src="recommendations.js?v=6"></script><script src="paper.js?v=3"></script></body></html>
+</script><script src="tontik.js?v=8"></script><script src="backtest.js?v=9"></script><script src="validation.js?v=4"></script><script src="recommendations.js?v=6"></script><script src="paper.js?v=3"></script></body></html>
