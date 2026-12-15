@@ -1,12 +1,13 @@
 (() => {
   const $=id=>document.getElementById(id), panel=$("tontikPanel"), toggle=$("tontikToggle");
   if(!panel||!toggle)return;
-  let report=null,training=null,learning=null,busy=false;
+  let report=window.TONTIK_DATA?.report||null,training=window.TONTIK_DATA?.training||null,learning=window.TONTIK_DATA?.learning||null,busy=false;
   const add=(who,msg)=>{const el=document.createElement("div");el.className="tontik-msg "+who;el.textContent=msg;$("tontikMessages").append(el);$("tontikMessages").scrollTop=$("tontikMessages").scrollHeight;};
   async function jsonFile(path){const url=new URL("/btc-ai-trader/"+path,location.origin);url.searchParams.set("v",String(Date.now()));try{const r=await fetch(url.href,{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error(path+" HTTP "+r.status);return await r.json();}catch(e){console.warn("Tontik veri yükleme:",e);return {__error:e.message};}}
   async function loadReport(){
     $("tontikScanStatus").textContent="Son tarama raporu kontrol ediliyor…";
-    report=await jsonFile("tontik-report.json");learning=await jsonFile("tontik-learning.json");training=await jsonFile("tontik-training-report.json");
+    if(window.TONTIK_DATA?.report){report=window.TONTIK_DATA.report;learning=window.TONTIK_DATA.learning;training=window.TONTIK_DATA.training;}
+    else {report=await jsonFile("tontik-report.json");learning=await jsonFile("tontik-learning.json");training=await jsonFile("tontik-training-report.json");}
     const boardStatus=$("tontikBoardStatus"),boardRows=$("tontikBoardRows"),boardModel=$("tontikBoardModel");
     if(report?.__error){if(boardStatus)boardStatus.textContent="Rapor yüklenemedi: "+report.__error; if(boardRows)boardRows.replaceChildren();}
     else if(report){const rows=report.results||[];if(boardStatus)boardStatus.textContent="Son güncelleme: "+new Date(report.generatedAt).toLocaleString("tr-TR")+" · "+rows.length+" analiz · Binance";
