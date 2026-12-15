@@ -84,7 +84,7 @@ async function refresh(){
   const q=await getQuote(activeMarket,activeSymbol);
   if(requestId!==marketRequestId)return;
   if(q&&Number.isFinite(q.price)){
-   $('price').textContent=fmt(q.price,5);
+   if(!(activeMarket==='metals'&&activeSymbol==='XAU/USD'&&liveSocket?.readyState===WebSocket.OPEN))$('price').textContent=fmt(q.price,5);
    if(activeMarket==='metals'&&activeSymbol==='XAU/USD'){$('connection').textContent=q.dataState==='fresh'&&!q.stale?'CANLI · XAUS / XAU/USD':q.stale||q.dataState==='stale'?'GECİKMELİ VERİ · XAUS':'VERİ ALINDI · XAUS';$('updated').textContent=q.asOf?'Kaynak zamanı: '+new Date(q.asOf).toLocaleTimeString('tr-TR'):'Güncellendi: '+new Date().toLocaleTimeString('tr-TR');}
    $('change').textContent='24s değişim: '+(Number.isFinite(q.change)?q.change.toFixed(2)+'%':'—')+' · Yüksek '+(q.high?fmt(q.high,5):'—')+' · Düşük '+(q.low?fmt(q.low,5):'—');
    $('change').style.color=q.change>=0?'#25d695':'#ff647c';
