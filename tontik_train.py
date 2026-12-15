@@ -5,7 +5,7 @@ No third-party packages; candidate promotion is deliberately conservative.
 import json, math, os
 from datetime import datetime, timezone
 
-JOURNAL = "tontik-learning.json"
+JOURNAL = "tontik-learning.json"\nHISTORY = "tontik-history.json"
 MODEL = "tontik-model.json"
 REPORT = "tontik-training-report.json"
 HORIZON = "4h"
@@ -106,9 +106,9 @@ def train(rows):
                "trainedAt":datetime.now(timezone.utc).isoformat(),"trainSamples":len(train_rows),
                "validation":model_metrics}
     report={"status":"APPROVED_CANDIDATE" if promoted else "REJECTED_CANDIDATE",
-            "trainedAt":datetime.now(timezone.utc).isoformat(),"target":candidate["target"],
+            "trainedAt":datetime.now(timezone.utc).isoformat(),"target":candidate["target"],"datasetSources":{"historicalSamples":len(historical),"liveSamples":len(journal.get("records",[]))},
             "totalSamples":n,"trainSamples":len(train_rows),"testSamples":len(test_rows),
-            "chronologicalSplit":"75% of unique scan timestamps for train / final 25% for unseen holdout; same-scan symbols/timeframes stay together","validation":model_metrics,
+            "chronologicalSplit":"75% of unique timestamps for train / final 25% for unseen holdout; same-time symbols stay together","validation":model_metrics,
             "majorityClassBaselineAccuracy":baseline_accuracy,"majorityClassBaselineBalancedAccuracy":baseline_balanced,
             "promotionRule":"Holdout balanced accuracy >= 0.53 and > 0.50 majority baseline; both classes present; >=50 holdout and >=200 train samples.",
             "promoted":promoted,"note":"Historical holdout metrics are not a guarantee of future performance. No live orders are sent."}
