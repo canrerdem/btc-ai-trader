@@ -11,7 +11,7 @@ REPORT = "tontik-training-report.json"
 HORIZON = "4h"
 FEATURES = ["rsi", "ema20DistancePct", "ema50DistancePct", "macdPct", "macdSignalPct", "volumeRatio", "changePct"]
 MIN_TRAIN, MIN_TEST = 200, 50
-RETURN_THRESHOLD_PCT = 0.10
+RETURN_THRESHOLD_PCT = 0.30
 SEED = 17
 
 def load(path, default):
