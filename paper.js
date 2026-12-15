@@ -41,7 +41,10 @@ $('paperOrderType')?.addEventListener('change',()=>{const t=$('paperOrderType').
 $('paperToggle')?.addEventListener('click',()=>{state.enabled=!state.enabled;persist()});
 $('paperReset')?.addEventListener('click',()=>{if(!confirm('Sanal bakiye, açık pozisyonlar ve tüm emir geçmişi sıfırlansın mı?'))return;state={enabled:true,balance:START,positions:[],pending:[],history:[],leverage:10,nextId:1};if($('paperLeverage'))$('paperLeverage').value='10';persist()});
 if($('paperLeverage'))$('paperLeverage').value=String(state.leverage||10);
-if($('paperContract'))$('paperContract').value='1';
+function suggestedContract(){const {market,symbol}=marketInfo();if(market==='forex'||market==='turkey')return 100000;if(market==='metals')return symbol==='XAU/USD'?100:5000;if(market==='commodities')return symbol==='NATGAS/USD'?10000:1000;return 1}
+function syncContract(){if($('paperContract'))$('paperContract').value=String(suggestedContract());updatePreview()}
+$('market')?.addEventListener('change',syncContract);$('symbol')?.addEventListener('change',syncContract);
+syncContract();
 const type=$('paperOrderType');if(type)type.addEventListener('change',()=>{const t=type.value;if(t==='market')$('paperOrderPrice').value='';else if(!$('paperOrderPrice').value)$('paperOrderPrice').value=String(currentPrice()||'')});
 render();
 })();
