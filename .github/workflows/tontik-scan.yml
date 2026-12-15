@@ -1,7 +1,10 @@
 name: Tontik Scheduled Market Scan
 
 on:
-  push:\n    paths:\n      - ".github/workflows/tontik-scan.yml"\n  schedule:
+  push:
+    paths:
+      - ".github/workflows/tontik-scan.yml"
+  schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
 
