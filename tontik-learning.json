@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T02:01:15.670780+00:00",
+  "updatedAt": "2026-12-15T02:16:32.507081+00:00",
   "description": "Ham sinyal özellikleri ve gerçekleşen ileri dönem getirileri. Tek başına başarı garantisi veya eğitim sonucu değildir.",
-  "recordCount": 10,
+  "recordCount": 20,
   "labeledCount": {
     "1h": 0,
     "4h": 0,
@@ -183,6 +183,196 @@
     {
       "id": "2026-12-15T02:01:15.618493+00:00|XRPUSDT|4h",
       "createdAt": "2026-12-15T02:01:15.618493+00:00",
+      "symbol": "XRPUSDT",
+      "interval": "4h",
+      "entryPrice": 0.746,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 26.67,
+        "ema20DistancePct": -4.136366712270867,
+        "ema50DistancePct": -5.828525054800604,
+        "macd": -0.00603668,
+        "macdSignal": -0.00345424,
+        "volumeRatio": 2.16,
+        "changePct": -2.851933845552812
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|BTCUSDT|1h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "BTCUSDT",
+      "interval": "1h",
+      "entryPrice": 45579.28,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 30.95,
+        "ema20DistancePct": -1.9885671507064107,
+        "ema50DistancePct": -3.153476441376979,
+        "macd": -467.33916392,
+        "macdSignal": -362.11795672,
+        "volumeRatio": 0.67,
+        "changePct": -0.3017461906594132
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|BTCUSDT|4h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "BTCUSDT",
+      "interval": "4h",
+      "entryPrice": 45740.22,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 27.43,
+        "ema20DistancePct": -3.297155210410363,
+        "ema50DistancePct": -5.110562140676656,
+        "macd": -305.60143065,
+        "macdSignal": -149.72458237,
+        "volumeRatio": 1.83,
+        "changePct": -2.2818592933905757
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|ETHUSDT|1h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "ETHUSDT",
+      "interval": "1h",
+      "entryPrice": 1389.51,
+      "signal": "SATIŞ İZLE",
+      "score": 80,
+      "features": {
+        "rsi": 25.35,
+        "ema20DistancePct": -2.9016739768470967,
+        "ema50DistancePct": -4.252680105456852,
+        "macd": -20.71354078,
+        "macdSignal": -13.90049435,
+        "volumeRatio": 0.58,
+        "changePct": -0.059697627918342544
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|ETHUSDT|4h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "ETHUSDT",
+      "interval": "4h",
+      "entryPrice": 1384.6,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 29.67,
+        "ema20DistancePct": -5.004782135799979,
+        "ema50DistancePct": -5.921884168484004,
+        "macd": -6.51640673,
+        "macdSignal": 0.33675171,
+        "volumeRatio": 2.47,
+        "changePct": -4.339475338708465
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|BNBUSDT|1h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "BNBUSDT",
+      "interval": "1h",
+      "entryPrice": 433.93,
+      "signal": "SATIŞ İZLE",
+      "score": 80,
+      "features": {
+        "rsi": 29.45,
+        "ema20DistancePct": -1.7463513995486624,
+        "ema50DistancePct": -2.6028228282981902,
+        "macd": -3.54147758,
+        "macdSignal": -2.51573597,
+        "volumeRatio": 0.78,
+        "changePct": -0.41309985541505556
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|BNBUSDT|4h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "BNBUSDT",
+      "interval": "4h",
+      "entryPrice": 435.18,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 27.21,
+        "ema20DistancePct": -2.656606832707853,
+        "ema50DistancePct": -4.473730619343385,
+        "macd": -2.00334317,
+        "macdSignal": -1.06365604,
+        "volumeRatio": 1.49,
+        "changePct": -2.0416432189082734
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|SOLUSDT|1h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "SOLUSDT",
+      "interval": "1h",
+      "entryPrice": 55.59,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 33.74,
+        "ema20DistancePct": -1.969524274420309,
+        "ema50DistancePct": -2.8888430951873656,
+        "macd": -0.48819187,
+        "macdSignal": -0.31736308,
+        "volumeRatio": 0.86,
+        "changePct": -0.35848718408315605
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|SOLUSDT|4h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "SOLUSDT",
+      "interval": "4h",
+      "entryPrice": 55.88,
+      "signal": "SATIŞ İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 34.28,
+        "ema20DistancePct": -3.0228848500122862,
+        "ema50DistancePct": -5.683032758084838,
+        "macd": -0.57642721,
+        "macdSignal": -0.56765089,
+        "volumeRatio": 1.81,
+        "changePct": -2.136602451838876
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|XRPUSDT|1h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
+      "symbol": "XRPUSDT",
+      "interval": "1h",
+      "entryPrice": 0.7491,
+      "signal": "SATIŞ İZLE",
+      "score": 70,
+      "features": {
+        "rsi": 23.58,
+        "ema20DistancePct": -1.980073180884423,
+        "ema50DistancePct": -3.234117064215869,
+        "macd": -0.0090186,
+        "macdSignal": -0.00670365,
+        "volumeRatio": 1.22,
+        "changePct": 0.14705882352941124
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-15T02:16:32.456370+00:00|XRPUSDT|4h",
+      "createdAt": "2026-12-15T02:16:32.456370+00:00",
       "symbol": "XRPUSDT",
       "interval": "4h",
       "entryPrice": 0.746,
