@@ -45,7 +45,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add tontik-report.json tontik-learning.json tontik-training-report.json tontik-data.js
           if [ -f tontik-history.json ]; then git add tontik-history.json; fi
           if [ -f tontik-model.json ]; then git add tontik-model.json; fi
@@ -53,5 +52,6 @@ jobs:
             echo "No report or model changes"
           else
             git commit -m "Update Tontik learning and validation reports"
+            git pull --rebase origin main
             git push
           fi
