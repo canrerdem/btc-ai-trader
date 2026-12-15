@@ -6,7 +6,8 @@ on:
       - ".github/workflows/tontik-scan.yml"
       - "tontik_scan.py"
       - "tontik_learning.py"
-      - "tontik_train.py"\n      - "tontik_history.py"
+      - "tontik_train.py"
+      - "tontik_history.py"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -29,7 +30,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build historical training dataset\n        run: python tontik_history.py\n        continue-on-error: true\n      - name: Scan public market data
+      - name: Build historical training dataset
+        run: python tontik_history.py
+        continue-on-error: true
+      - name: Scan public market data
         run: python tontik_scan.py
       - name: Record signal outcomes
         run: python tontik_learning.py
