@@ -18,7 +18,7 @@ function render(){
 }
 window.paperTradeSignal=({market,symbol,side,price:px,stop,target,strength})=>{
  if(!Number.isFinite(px)||px<=0)return;let closed=false;
- if(state.open){const p=state.open;p.lastPrice=px;const hitStop=p.side==='AL'?px<=p.stop:px>=p.stop,hitTarget=p.side==='AL'?px>=p.target:px<=p.target;if(hitStop||hitTarget){close(hitStop?'Stop-loss':'Take-profit',hitStop?p.stop:p.target);closed=true}}
+ if(state.open&&state.open.market===market&&state.open.symbol===symbol){const p=state.open;p.lastPrice=px;const hitStop=p.side==='AL'?px<=p.stop:px>=p.stop,hitTarget=p.side==='AL'?px>=p.target:px<=p.target;if(hitStop||hitTarget){close(hitStop?'Stop-loss':'Take-profit',hitStop?p.stop:p.target);closed=true}}
  if(!state.enabled){persist();return}
  if(!state.open&&!closed&&side!=='BEKLE'){const k=market+'|'+symbol,last=state.lastEntry[k]||0;if(Date.now()-last>=COOLDOWN){state.open={market,symbol,side,entry:px,lastPrice:px,stop,target,strength,openedAt:new Date().toISOString(),notional:NOTIONAL};state.lastEntry[k]=Date.now()}}
  persist()
