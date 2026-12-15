@@ -1,0 +1,26 @@
+{
+  "trainedAt": "2026-12-15T02:01:15.758732+00:00",
+  "totalSamples": 6988,
+  "trainSamples": 5092,
+  "testSamples": 1896,
+  "datasetSources": {
+    "historicalSamples": 9248,
+    "liveSamples": 10
+  },
+  "chronologicalSplit": "timestamp-grouped 75/25 holdout",
+  "status": "REJECTED_CANDIDATE",
+  "validation": {
+    "samples": 1896,
+    "accuracy": 0.5111,
+    "balancedAccuracy": 0.5148,
+    "brierScore": 0.2498,
+    "confusion": {
+      "tn": 515,
+      "fp": 549,
+      "fn": 378,
+      "tp": 454
+    }
+  },
+  "promoted": false,
+  "promotionRule": "Chronological holdout balanced accuracy >= 0.53 and both classes present."
+}
