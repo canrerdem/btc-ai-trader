@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tontik scheduled market scanner. Public Binance market data only."""
-import json, math, time
+import json, math, time, os
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 
@@ -72,6 +72,8 @@ def analyze(symbol, interval):
         "ema50": round(e50[-1], 8), "macd": round(macd_line[-1], 8),
         "macdSignal": round(signal_line[-1], 8),
         "volumeRatio": round(volume_ratio, 2) if volume_ratio else None,
+        "atrPct": round((sum(float(raw[i][2])-float(raw[i][3]) for i in range(-14,0))/14)/price*100, 4),
+        "volatilityPct": round((max(float(x[2]) for x in raw[-20:])-min(float(x[3]) for x in raw[-20:]))/price*100, 4),
         "signal": side, "score": strength, "reasons": reasons
     }
 
@@ -87,7 +89,7 @@ def main():
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "provider": "Binance public market data",
-        "intervalHours": 6,
+        "intervalHours": 1,\n        "modelActive": bool(model),
         "results": results,
         "errors": errors,
         "disclaimer": "Teknik koşul taramasıdır; yatırım tavsiyesi, kesin tahmin veya emir değildir."
