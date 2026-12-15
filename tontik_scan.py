@@ -91,7 +91,8 @@ def main():
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "provider": "Binance public market data",
-        "intervalHours": 1,\n        "modelActive": False,
+        "intervalHours": 1,
+        "modelActive": False,
         "results": results,
         "errors": errors,
         "disclaimer": "Teknik koşul taramasıdır; yatırım tavsiyesi, kesin tahmin veya emir değildir."
