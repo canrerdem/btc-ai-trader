@@ -99,38 +99,36 @@ async function loadNews(){
  $('news').textContent='Haberler alınıyor…';$('newsTag').textContent=activeMarket.toUpperCase();
  let items=[],source='';
  const current=()=>requestId===newsRequestId;
+ const timedFetch=async(url,ms=9000)=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{cache:'no-store',signal:controller.signal})}finally{clearTimeout(timer)}};
+ const parseRss=xmlText=>{const xml=new DOMParser().parseFromString(xmlText,'text/xml');if(xml.querySelector('parsererror'))throw Error('RSS XML okunamadı');return [...xml.querySelectorAll('item')].slice(0,8).map(x=>({title:x.querySelector('title')?.textContent||'',link:x.querySelector('link')?.textContent||'',author:x.querySelector('source')?.textContent||'Google News',pubDate:x.querySelector('pubDate')?.textContent||'',summary:x.querySelector('description')?.textContent||''}))};
  try{
   if(fhkey){
    try{
     const category=activeMarket==='crypto'?'crypto':activeMarket==='forex'||activeMarket==='turkey'?'forex':'general';
-    const r=await fetch('https://finnhub.io/api/v1/news?category='+category+'&token='+encodeURIComponent(fhkey),{cache:'no-store'});
+    const r=await timedFetch('https://finnhub.io/api/v1/news?category='+category+'&token='+encodeURIComponent(fhkey),6500);
     if(!r.ok)throw Error('Finnhub HTTP '+r.status);
     const d=await r.json();if(!Array.isArray(d))throw Error(d.error||'Finnhub yanıtı geçersiz');
-    items=d.slice(0,7).map(x=>({title:x.headline,link:x.url,author:x.source,pubDate:x.datetime?new Date(x.datetime*1000).toLocaleString('tr-TR'):'',summary:x.summary}));
+    items=d.slice(0,8).map(x=>({title:x.headline,link:x.url,author:x.source,pubDate:x.datetime?new Date(x.datetime*1000).toLocaleString('tr-TR'):'',summary:x.summary}));
     if(items.length)source='Finnhub';
-   }catch(e){console.warn('Finnhub haber kaynağı kullanılamadı; RSS deneniyor:',e)}
+   }catch(e){console.warn('Finnhub kullanılamadı; haber yedek kaynakları deneniyor:',e)}
   }
   if(!current())return;
   if(!items.length){
    const feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=tr&gl=TR&ceid=TR:tr';
-   try{
-    const u='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);
-    const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('RSS2JSON HTTP '+r.status);
-    const d=await r.json();if(d.status==='error')throw Error(d.message||'RSS dönüştürme hatası');
-    items=(d.items||[]).slice(0,7).map(x=>({title:x.title,link:x.link,author:x.author||x.source,pubDate:x.pubDate||'',summary:x.description||''}));
-    if(items.length)source='Google News · RSS';
-   }catch(e){console.warn('RSS2JSON kullanılamadı; alternatif RSS bağlantısı deneniyor:',e)}
+   const urls=[
+    {name:'Google News · RSS',url:'https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),kind:'json'},
+    {name:'Google News · AllOrigins',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),kind:'xml'},
+    {name:'Google News · CORS proxy',url:'https://corsproxy.io/?url='+encodeURIComponent(feed),kind:'xml'}
+   ];
+   const attempts=urls.map(async p=>{
+    const r=await timedFetch(p.url,10000);if(!r.ok)throw Error(p.name+' HTTP '+r.status);
+    if(p.kind==='json'){const d=await r.json();if(d.status==='error')throw Error(d.message||'RSS dönüştürme hatası');const a=(d.items||[]).slice(0,8).map(x=>({title:x.title,link:x.link,author:x.author||x.source,pubDate:x.pubDate||'',summary:x.description||''}));if(!a.length)throw Error('Bu kaynaktan haber gelmedi');return {items:a,source:p.name}}
+    const a=parseRss(await r.text());if(!a.length)throw Error('Bu kaynaktan haber gelmedi');return {items:a,source:p.name}
+   });
+   try{const result=await Promise.any(attempts);items=result.items;source=result.source}
+   catch(e){const reasons=e.errors||[];throw Error('Haber sağlayıcılarına erişilemiyor. Yedek kaynakların tümü yanıt vermedi: '+reasons.map(x=>x.message||'bağlantı hatası').join(' / '))}
   }
   if(!current())return;
-  if(!items.length){
-   const feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=tr&gl=TR&ceid=TR:tr';
-   const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(feed),{cache:'no-store'});
-   if(!r.ok)throw Error('Haber sağlayıcılarına erişilemiyor (HTTP '+r.status+')');
-   const xml=new DOMParser().parseFromString(await r.text(),'text/xml');
-   if(xml.querySelector('parsererror'))throw Error('RSS yanıtı okunamadı');
-   items=[...xml.querySelectorAll('item')].slice(0,7).map(x=>({title:x.querySelector('title')?.textContent||'',link:x.querySelector('link')?.textContent||'',author:x.querySelector('source')?.textContent||'Google News',pubDate:x.querySelector('pubDate')?.textContent||'',summary:x.querySelector('description')?.textContent||''}));
-   source='Google News · alternatif RSS';
-  }
   if(!items.length)throw Error('Seçili piyasa için haber bulunamadı');
   $('news').replaceChildren();
   for(const x of items){
@@ -143,7 +141,7 @@ async function loadNews(){
    $('news').append(a);
   }
   if(current())$('newsTag').textContent=activeMarket.toUpperCase()+' · '+source;
- }catch(e){if(!current())return;$('news').textContent='Haber akışına şu an erişilemiyor: '+e.message+' · Biraz sonra yeniden dene.'}
+ }catch(e){if(!current())return;console.error('Haber akışı yüklenemedi:',e);$('news').textContent='Haber akışına şu an erişilemiyor: '+e.message+' · Biraz sonra yeniden dene.'}
 }
 async function fundamentals(){const requestId=++fundamentalsRequestId,activeMarket=market,activeSymbol=symbol;if(activeMarket!=='stocks'||!fhkey){$('fundamentals').textContent=activeMarket==='stocks'?'Hisse temel verileri için Finnhub API anahtarı ekle.':'Bu varlık türünde şirket bilançosu uygulanmaz; makroekonomik veriler ve haberler esas alınır.';return}try{let d=await(await fetch('https://finnhub.io/api/v1/stock/metric?symbol='+encodeURIComponent(activeSymbol)+'&metric=all&token='+encodeURIComponent(fhkey))).json();if(requestId!==fundamentalsRequestId)return;let m=d.metric||{};$('fundamentals').textContent='Temel veriler · Piyasa değeri: '+(m.marketCapitalization??'—')+' · F/K: '+(m.peBasicExclExtraTTM??'—')+' · Fiyat/Defter: '+(m.pbQuarterly??'—')+' · ROE: '+(m.roeTTM??'—')}catch{if(requestId===fundamentalsRequestId)$('fundamentals').textContent='Temel finansal veriler alınamadı; API anahtarını ve plan kapsamını kontrol et.'}}
 $('market').onchange=()=>{market=$('market').value;fillSymbols();loadNews();fundamentals()};$('symbol').onchange=()=>{symbol=$('symbol').value;$('instrumentLabel').textContent=$('symbol').selectedOptions[0].textContent+' · '+market.toUpperCase();lastSignal='';refresh();startLiveStream();fundamentals();loadNews()};document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('active',x===b));refresh()});$('saveKeys').onclick=async()=>{try{await persistApiKeys();refresh();fundamentals();loadNews();alert('API anahtarları bu cihazda kalıcı alana kaydedildi.');}catch(e){alert('Kaydetme başarısız: '+e.message)}};$('notify').onclick=async()=>{let ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;if(ios&&!standalone){$('notify').textContent='Ana ekrana ekle';$('notifyStatus').textContent='iPhone’da bildirim izni için önce Safari > Paylaş > Ana Ekrana Ekle. Sonra uygulamayı ana ekrandaki simgeden açıp tekrar dene.';return}if(!('Notification'in window)||!('serviceWorker'in navigator)){ $('notifyStatus').textContent='Bu tarayıcı bildirim özelliğini desteklemiyor.';return}try{let p=await Notification.requestPermission();if(p!=='granted'){$('notifyStatus').textContent=p==='denied'?'Bildirim izni reddedildi. iPhone Ayarlar > Bildirimler bölümünden kontrol et.':'Bildirim izni verilmedi.';return}let reg=await navigator.serviceWorker.ready;await reg.showNotification('MARKET AI RADAR',{body:'Bildirim testi başarılı. Uygulama açıkken fırsat uyarıları gösterilebilir.',icon:'./icon.svg'});$('notify').textContent='Bildirimler açık';$('notifyStatus').textContent='Test bildirimi gönderildi. Not: Uygulama kapalıyken otomatik bildirim için sunucu taraflı Web Push bağlantısı henüz kurulmadı.'}catch(e){$('notifyStatus').textContent='Bildirim kurulamadı: '+e.message}};(async()=>{await restoreApiKeys();init();fillSymbols();loadNews();fundamentals();let refreshTimer=null;function startLiveRefresh(){if(refreshTimer)clearInterval(refreshTimer);refresh();refreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)refresh()},60000)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)refresh()});window.addEventListener('online',()=>refresh());window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible')refresh()});startLiveRefresh();startLiveStream();})();setInterval(loadNews,900000);$('refreshMarket')?.addEventListener('click',refresh);$('refreshNews')?.addEventListener('click',loadNews);window.refreshMarketData=refresh;window.refreshMarketNews=loadNews;if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
