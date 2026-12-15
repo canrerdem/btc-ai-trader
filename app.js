@@ -64,6 +64,8 @@ function startLiveStream(){
  if(!('WebSocket'in window)){$('connection').textContent='Bu tarayıcı canlı bağlantıyı desteklemiyor';return}
  if(market==='crypto'){
   const key='binance|'+symbol.toLowerCase()+'|'+tf;
+  // Aynı sembol ve zaman dilimi için zaten açık/bağlanıyor olan soketi tekrar açma.
+  if(liveProvider==='binance'&&liveSocketKey===key&&liveSocket&&(liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
   if(liveProvider!=='binance'||!liveSocket||liveSocket.readyState===WebSocket.CLOSED){
    stopLiveStream();liveProvider='binance';liveSocketKey=key;
   }else{
