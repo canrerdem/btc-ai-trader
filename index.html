@@ -18,7 +18,8 @@
 #tontikToggle{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1000;border-radius:999px;padding:13px 17px;background:#1b755f;border:1px solid #43c99a;color:white;box-shadow:0 8px 30px #0008}
 #tontikPanel{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1001;width:min(370px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#101a2c;border:1px solid #35506d;border-radius:18px;padding:14px;box-shadow:0 16px 50px #000b}
 #tontikPanel[hidden]{display:none}.tontik-msg{padding:10px 12px;border-radius:12px;margin:7px 0;font-size:13px;line-height:1.45;white-space:pre-wrap}.tontik-msg.bot{background:#1a2c42;margin-right:18px}.tontik-msg.user{background:#17483e;margin-left:18px}.tontik-result{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #293c56;font-size:12px}.tontik-result b{font-size:11px;color:#65dcb2;text-align:right}.tontik-inputrow{display:flex;gap:7px;margin-top:9px}.tontik-inputrow input{min-width:0;flex:1;background:#0b1425;color:white;border:1px solid #31415d;border-radius:10px;padding:11px}.tontik-inputrow button{padding:10px 13px}
-</style>\n<div class="foot">Veri sağlayıcısının kapsamı ve gecikmesi enstrümana göre değişir. Binance Spot fiyatı XM CFD kotasyonuyla birebir aynı olmayabilir. Bu uygulama yatırım tavsiyesi değildir; işlemleri kendin onayla.</div><script>
+</style>
+<div class="foot">Veri sağlayıcısının kapsamı ve gecikmesi enstrümana göre değişir. Binance Spot fiyatı XM CFD kotasyonuyla birebir aynı olmayabilir. Bu uygulama yatırım tavsiyesi değildir; işlemleri kendin onayla.</div><script>
 /* Dropdown safety fallback: keep the instrument list usable even if app.js fails. */
 (function(){
  const sets={
@@ -47,9 +48,11 @@
 <section id="tontikPanel" hidden aria-label="Tontik piyasa asistanı">
  <div class="row"><h2 class="title" style="margin:0">✦ Tontik · Piyasa asistanı</h2><button id="tontikClose" type="button">Kapat</button></div>
  <p id="tontikScanStatus" class="muted">Bulut taraması bekleniyor…</p>
- <div id="tontikReport"></div>\n <div class="notice" id="tontikLearningStatus">Öğrenme günlüğü bekleniyor…</div><div id="tontikLearningMetrics" class="grid"></div><div class="notice" id="tontikModelStatus">Model doğrulaması bekleniyor…</div>
+ <div id="tontikReport"></div>
+ <div class="notice" id="tontikLearningStatus">Öğrenme günlüğü bekleniyor…</div><div id="tontikLearningMetrics" class="grid"></div><div class="notice" id="tontikModelStatus">Model doğrulaması bekleniyor…</div>
  <div id="tontikMessages" style="max-height:190px;overflow:auto;margin-top:10px"></div>
  <div class="tontik-inputrow"><input id="tontikInput" placeholder="BTC, fırsatlar, sinyal…"><button id="tontikSend" type="button">Gönder</button></div>
  <button id="tontikReload" type="button" style="width:100%;margin-top:8px">Raporu yenile</button>
  <p class="notice">Tontik sohbeti Gemini kullanmadan, kendi teknik analiz raporları ve doğrulanmış model sonuçları üzerinden çalışır.</p>
-</section>\n<script src="app.js?v=19"></script><script src="tontik-data.js?v=1"></script><script src="tontik.js?v=5"></script><script src="backtest.js?v=9"></script><script src="validation.js?v=4"></script><script src="recommendations.js?v=6"></script><script src="paper.js?v=3"></script></body></html>
+</section>
+<script src="app.js?v=19"></script><script src="tontik-data.js?v=1"></script><script src="tontik.js?v=6"></script><script src="backtest.js?v=9"></script><script src="validation.js?v=4"></script><script src="recommendations.js?v=6"></script><script src="paper.js?v=3"></script></body></html>
