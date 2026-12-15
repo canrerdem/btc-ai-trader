@@ -32,6 +32,8 @@ def rsi(values, period=14):
 
 def analyze(symbol, interval):
     raw = get_klines(symbol, interval)
+    if len(raw) < 61: raise RuntimeError("Yeterli mum verisi yok")
+    raw = raw[:-1]  # yalnızca kapanmış mumları kullan
     closes = [float(x[4]) for x in raw]
     volumes = [float(x[5]) for x in raw]
     e20, e50 = ema(closes, 20), ema(closes, 50)
@@ -89,7 +91,7 @@ def main():
     report = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "provider": "Binance public market data",
-        "intervalHours": 1,\n        "modelActive": bool(model),
+        "intervalHours": 1,\n        "modelActive": False,
         "results": results,
         "errors": errors,
         "disclaimer": "Teknik koşul taramasıdır; yatırım tavsiyesi, kesin tahmin veya emir değildir."
