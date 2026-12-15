@@ -3,7 +3,10 @@ name: Tontik Scheduled Market Scan
 on:
   push:
     paths:
-      - ".github/workflows/tontik-scan.yml"\n      - "tontik_scan.py"\n      - "tontik_learning.py"
+      - ".github/workflows/tontik-scan.yml"
+      - "tontik_scan.py"
+      - "tontik_learning.py"
+      - "tontik_train.py"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -18,7 +21,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,14 +31,18 @@ jobs:
           python-version: "3.12"
       - name: Scan public market data
         run: python tontik_scan.py
-      - name: Record signal outcomes\n        run: python tontik_learning.py\n      - name: Publish latest report
+      - name: Record signal outcomes
+        run: python tontik_learning.py
+      - name: Train and validate candidate model
+        run: python tontik_train.py
+      - name: Publish reports and approved model
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tontik-report.json tontik-learning.json
+          git add tontik-report.json tontik-learning.json tontik-training-report.json tontik-model.json
           if git diff --cached --quiet; then
-            echo "Report unchanged"
+            echo "No report or model changes"
           else
-            git commit -m "Update Tontik market scan report"
+            git commit -m "Update Tontik learning and validation reports"
             git push
           fi
