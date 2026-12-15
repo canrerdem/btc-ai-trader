@@ -59,8 +59,13 @@ def metrics(y, p):
             "samples":len(y),"confusion":{"tn":tn,"fp":fp,"fn":fn,"tp":tp}}
 
 def train(rows):
-    n=len(rows); cut=int(n*.75)
-    train_rows,test_rows=rows[:cut],rows[cut:]
+    # Split by timestamp groups so symbols/timeframes from one scan cannot leak across folds.
+    times=sorted(set(r["time"] for r in rows))
+    cut=max(1,int(len(times)*.75))
+    train_times=set(times[:cut])
+    train_rows=[r for r in rows if r["time"] in train_times]
+    test_rows=[r for r in rows if r["time"] not in train_times]
+    n=len(rows)
     if len(train_rows)<MIN_TRAIN or len(test_rows)<MIN_TEST:
         return None, {"status":"INSUFFICIENT_DATA","totalSamples":n,"trainSamples":len(train_rows),"testSamples":len(test_rows),
                       "required":{"train":MIN_TRAIN,"test":MIN_TEST},"message":"Yeterli etiketli 4 saatlik örnek oluşmadan model eğitilip canlıya alınmaz."}
@@ -90,9 +95,12 @@ def train(rows):
     probs=[sigmoid(weights[0]+sum(weights[j+1]*row[j] for j in range(len(FEATURES)))) for row in testX]
     model_metrics=metrics(testY,probs)
     majority=max(sum(testY),len(testY)-sum(testY))/len(testY)
-    baseline=round(majority,4)
-    promoted=(model_metrics["samples"]>=MIN_TEST and model_metrics["balancedAccuracy"]>=.53
-              and model_metrics["balancedAccuracy"]>=baseline+.02)
+    baseline_accuracy=round(majority,4)
+    # A majority-only classifier has 0.50 balanced accuracy when both classes exist.
+    baseline_balanced=0.5 if len(set(testY))==2 else 0.0
+    promoted=(model_metrics["samples"]>=MIN_TEST and len(set(testY))==2
+              and model_metrics["balancedAccuracy"]>=.53
+              and model_metrics["balancedAccuracy"]>=baseline_balanced+.02)
     candidate={"version":1,"modelType":"logistic-regression","target":"4h forward return direction, excluding moves within +/-0.10%",
                "features":FEATURES,"means":means,"stds":stds,"weights":weights,
                "trainedAt":datetime.now(timezone.utc).isoformat(),"trainSamples":len(train_rows),
@@ -100,9 +108,9 @@ def train(rows):
     report={"status":"APPROVED_CANDIDATE" if promoted else "REJECTED_CANDIDATE",
             "trainedAt":datetime.now(timezone.utc).isoformat(),"target":candidate["target"],
             "totalSamples":n,"trainSamples":len(train_rows),"testSamples":len(test_rows),
-            "chronologicalSplit":"75% train / 25% unseen later holdout","validation":model_metrics,
-            "majorityClassBaselineAccuracy":baseline,
-            "promotionRule":"Holdout balanced accuracy >= 0.53 and >= baseline + 0.02; >=50 holdout and >=200 train samples.",
+            "chronologicalSplit":"75% of unique scan timestamps for train / final 25% for unseen holdout; same-scan symbols/timeframes stay together","validation":model_metrics,
+            "majorityClassBaselineAccuracy":baseline_accuracy,"majorityClassBaselineBalancedAccuracy":baseline_balanced,
+            "promotionRule":"Holdout balanced accuracy >= 0.53 and > 0.50 majority baseline; both classes present; >=50 holdout and >=200 train samples.",
             "promoted":promoted,"note":"Historical holdout metrics are not a guarantee of future performance. No live orders are sent."}
     return candidate,report
 
