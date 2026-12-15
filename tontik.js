@@ -10,6 +10,15 @@
     $("tontikScanStatus").textContent="Son bulut taraması raporu kontrol ediliyor…";
     try{const r=await fetch("./tontik-report.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("Henüz tarama raporu yayımlanmamış.");report=await r.json();$("tontikScanStatus").textContent="Son bulut taraması: "+new Date(report.generatedAt).toLocaleString("tr-TR")+" · "+report.results.length+" analiz";$("tontikReport").replaceChildren();[...report.results].sort((a,b)=>b.score-a.score).forEach(x=>{const item=document.createElement("div"),left=document.createElement("span"),right=document.createElement("b");item.className="tontik-result";left.textContent=x.symbol+" · "+x.interval.toUpperCase();right.textContent=x.signal+" · "+x.score+"/90";item.append(left,right);$("tontikReport").append(item);});}
     catch(e){$("tontikScanStatus").textContent=e.message+" İlk otomatik tarama tamamlandığında burada görünecek.";}
+    try{
+      const [jr,tr,mr]=await Promise.all(["tontik-learning.json","tontik-training-report.json","tontik-model.json"].map(p=>fetch("./"+p+"?ts="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)));
+      if(jr){const counts=jr.labeledCount||{};$("tontikLearningStatus").textContent="Öğrenme günlüğü: "+(jr.recordCount||0)+" sinyal kaydı · 1s: "+(counts["1h"]||0)+" · 4s: "+(counts["4h"]||0)+" · 24s: "+(counts["24h"]||0)+" sonuç etiketi";}
+      else $("tontikLearningStatus").textContent="Öğrenme günlüğü henüz yayımlanmadı.";
+      if(tr){const v=tr.validation||{};$("tontikLearningMetrics").innerHTML="";[["Eğitim örneği",tr.trainSamples??"—"],["Test örneği",tr.testSamples??"—"],["Dengeli doğruluk",v.balancedAccuracy==null?"—":(v.balancedAccuracy*100).toFixed(1)+"%"],["Temel kıyas",tr.majorityClassBaselineAccuracy==null?"—":(tr.majorityClassBaselineAccuracy*100).toFixed(1)+"%"]].forEach(([k,val])=>{const d=document.createElement("div");d.className="metric";const s=document.createElement("small"),b=document.createElement("b");s.textContent=k;b.textContent=val;d.append(s,b);$("tontikLearningMetrics").append(d);});}
+      $("tontikModelStatus").textContent=mr?"Onaylı model mevcut · "+(mr.trainedAt||"eğitim tarihi bilinmiyor"):"Model henüz onaylanmadı. Yeterli veri ve bağımsız test sonucu bekleniyor.";
+      if(tr&&tr.status==="INSUFFICIENT_DATA")$("tontikModelStatus").textContent="Model eğitimi için veri yetersiz: "+tr.trainSamples+" eğitim / "+tr.testSamples+" test örneği. Canlıya model alınmadı.";
+      if(tr&&tr.status==="REJECTED_CANDIDATE")$("tontikModelStatus").textContent="Aday model bağımsız test eşiğini geçemedi. Önceki onaylı model korunuyor.";
+    }catch(e){$("tontikLearningStatus").textContent="Öğrenme raporu yüklenemedi.";}
   }
   function marketContext(){
     const ids=["market","symbol","price","change","rsi","macd","ema","volume","reason","entry","stop","target","news"],ui={};
