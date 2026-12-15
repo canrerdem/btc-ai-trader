@@ -64,8 +64,6 @@ function startLiveStream(){
  if(!('WebSocket'in window)){$('connection').textContent='Bu tarayıcı canlı bağlantıyı desteklemiyor';return}
  if(market==='crypto'){
   const key='binance|'+symbol.toLowerCase()+'|'+tf;
-  // Aynı sembol ve zaman dilimi için zaten açık/bağlanıyor olan soketi tekrar açma.
-  if(liveProvider==='binance'&&liveSocketKey===key&&liveSocket&&(liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
   if(liveProvider!=='binance'||!liveSocket||liveSocket.readyState===WebSocket.CLOSED){
    stopLiveStream();liveProvider='binance';liveSocketKey=key;
   }else{
@@ -112,47 +110,28 @@ async function refresh(){
  const requestId=++marketRequestId,activeMarket=market,activeSymbol=symbol,activeTf=tf;
  $('connection').textContent='Veri alınıyor · '+activeSymbol;
  $('reason').textContent=activeSymbol+' piyasa verileri yükleniyor…';
- let quoteError=null;
  try{
   const q=await getQuote(activeMarket,activeSymbol);
   if(requestId!==marketRequestId)return;
   if(q&&Number.isFinite(q.price)){
-   $('price').textContent=fmt(q.price,5);
-   $('change').textContent='24s değişim: '+(Number.isFinite(q.change)?q.change.toFixed(2)+'%':'—')+' · Yüksek '+(Number.isFinite(q.high)&&q.high>0?fmt(q.high,5):'—')+' · Düşük '+(Number.isFinite(q.low)&&q.low>0?fmt(q.low,5):'—');
-   $('change').style.color=Number.isFinite(q.change)&&q.change<0?'#ff647c':'#25d695';
-  }else quoteError='Fiyat servisi geçerli fiyat döndürmedi.';
- }catch(e){quoteError=e.message}
- if(requestId!==marketRequestId)return;
- try{
+   if(!(liveSocket?.readyState===WebSocket.OPEN&&liveSocketKey))$('price').textContent=fmt(q.price,5);
+   if(!(liveSocket?.readyState===WebSocket.OPEN&&liveSocketKey))$('connection').textContent='ANLIK AKIŞ BEKLENİYOR · '+activeSymbol;
+   $('change').textContent='24s değişim: '+(Number.isFinite(q.change)?q.change.toFixed(2)+'%':'—')+' · Yüksek '+(q.high?fmt(q.high,5):'—')+' · Düşük '+(q.low?fmt(q.low,5):'—');
+   $('change').style.color=q.change>=0?'#25d695':'#ff647c';
+  }else $('price').textContent='—';
   const freshBars=await getBars(activeMarket,activeSymbol,activeTf);
   if(requestId!==marketRequestId)return;
-  if(!Array.isArray(freshBars)||freshBars.length<20)throw Error('Mum verisi yetersiz veya bozuk.');
-  if(!(liveSocket?.readyState===WebSocket.OPEN&&liveTickAt&&Date.now()-liveTickAt<30000)){
-   bars=freshBars;series?.setData(bars);analyze();
-  }
-  if(quoteError){
-   const last=bars.at(-1);
-   if(last&&Number.isFinite(last.close))$('price').textContent=fmt(last.close,5);
-   $('connection').textContent='MUM VERİSİ VAR · CANLI FİYAT SERVİSİ HATASI';
-   $('change').textContent='Canlı fiyat alınamadı: '+quoteError+' · Gösterilen fiyat son mum kapanışıdır.';
-  }else if(!(liveSocket?.readyState===WebSocket.OPEN&&liveTickAt&&Date.now()-liveTickAt<30000)){
-   $('connection').textContent='GEÇMİŞ MUM VERİSİ YÜKLENDİ · CANLI TİK BEKLENİYOR · '+activeSymbol;
-  }
+  if(!(liveSocket?.readyState===WebSocket.OPEN&&liveTickAt&&Date.now()-liveTickAt<30000)){bars=freshBars;series?.setData(bars);analyze();}
+  if(!(liveSocket?.readyState===WebSocket.OPEN&&liveSocketKey))$('connection').textContent='GEÇERLİ SON FİYAT · CANLI TİK BEKLENİYOR · '+activeSymbol;
  }catch(e){
   if(requestId!==marketRequestId)return;
-  if(liveSocket?.readyState===WebSocket.OPEN&&liveTickAt){
-   $('connection').textContent='CANLI AKIŞ VAR · MUM VERİSİ YENİLENEMEDİ';
-   $('reason').textContent='Canlı fiyat akışı sürüyor; mum verisi alınamadı: '+e.message;
-   return;
-  }
-  $('connection').textContent='MUM VERİSİ ALINAMADI · '+activeSymbol;
-  $('reason').textContent=e.message+(quoteError?' · Fiyat servisi: '+quoteError:'');
-  if(!bars.length){
-   $('rsi').textContent=$('macd').textContent=$('ema').textContent=$('volume').textContent='—';
-   $('signal').querySelector('strong').textContent='SİNYAL ÜRETİLMEDİ';
-   $('score').textContent='Geçerli mum verisi bekleniyor';$('bar').style.width='0%';
-   $('entry').textContent=$('stop').textContent=$('target').textContent='—';
-  }
+  if(liveSocket?.readyState===WebSocket.OPEN&&liveTickAt){$('connection').textContent='CANLI AKIŞ · REST geçmiş verisi alınamadı';$('reason').textContent='Canlı fiyat akışı çalışıyor; geçmiş mumlar yenilenemedi: '+e.message;return;}
+  bars=[];series?.setData([]);$('connection').textContent='Veri eksik · '+activeSymbol;
+  $('price').textContent='—';$('change').textContent='Güncel veri alınamadı';
+  $('rsi').textContent=$('macd').textContent=$('ema').textContent=$('volume').textContent='—';
+  $('reason').textContent=e.message;$('signal').querySelector('strong').textContent='SİNYAL ÜRETİLMEDİ';
+  $('score').textContent='Geçerli piyasa verisi bekleniyor';$('bar').style.width='0%';
+  $('entry').textContent=$('stop').textContent=$('target').textContent='—';
  }
 }
 const queries={crypto:'Bitcoin cryptocurrency market',forex:'forex currency market Federal Reserve ECB',metals:'gold silver XAU USD market',turkey:'Turkish lira USD TRY EUR TRY economy',indices:'global stock market indices',stocks:'stock market company earnings',commodities:'oil natural gas commodity markets'};
