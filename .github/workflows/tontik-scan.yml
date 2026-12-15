@@ -39,11 +39,13 @@ jobs:
         run: python tontik_learning.py
       - name: Train and validate candidate model
         run: python tontik_train.py
+      - name: Build browser data bundle
+        run: python tontik_publish.py
       - name: Publish reports and approved model
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tontik-report.json tontik-learning.json tontik-training-report.json
+          git add tontik-report.json tontik-learning.json tontik-training-report.json tontik-data.js
           if [ -f tontik-history.json ]; then git add tontik-history.json; fi
           if [ -f tontik-model.json ]; then git add tontik-model.json; fi
           if git diff --cached --quiet; then
