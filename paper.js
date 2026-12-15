@@ -1,50 +1,38 @@
 (()=>{
-const KEY='market-ai-radar-manual-demo-v3',START=10000,FEE=.001,STOP_OUT=50;
+const KEY='market-ai-radar-paper-v2',START=10000,BASE_MARGIN=1000,FEE=.001,COOLDOWN=15*60*1000,STOP_OUT=50;
 const $=id=>document.getElementById(id);
-let state={enabled:true,balance:START,positions:[],pending:[],history:[],leverage:10,nextId:1};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch{}
-state.positions=state.positions||[];state.pending=state.pending||[];state.history=state.history||[];
+let state={enabled:true,balance:START,open:null,history:[],lastEntry:{},leverage:10};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('market-ai-radar-paper-v1')||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch{}
+const lev=()=>Math.max(1,Math.min(100,Number($('paperLeverage')?.value||state.leverage||10)));
 const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const px=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:6});
-const currentPrice=()=>Number(($('price')?.textContent||'').replace(/,/g,''));
-const marketInfo=()=>({market:$('market')?.value||'crypto',symbol:$('symbol')?.value||'BTCUSDT'});
-const leverage=()=>Number($('paperLeverage')?.value||state.leverage||10);
-const positionsPnl=()=>state.positions.reduce((s,p)=>s+pnl(p,p.lastPrice||p.entry),0);
-const usedMargin=()=>state.positions.reduce((s,p)=>s+p.margin,0);
-const equity=()=>state.balance+positionsPnl();
-const freeMargin=()=>equity()-usedMargin();
-const marginLevel=()=>usedMargin()>0?equity()/usedMargin()*100:Infinity;
-function pnl(p,price){return (p.side==='BUY'?1:-1)*(price-p.entry)*p.units-p.notional*FEE}
+const price=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:6});
+const pnl=(pos,px)=>((pos.side==='AL'?1:-1)*(px-pos.entry)/pos.entry*pos.notional)-pos.notional*FEE;
+const equity=()=>state.balance+(state.open?pnl(state.open,state.open.lastPrice||state.open.entry):0);
+const used=()=>state.open?state.open.margin:0;
+const free=()=>Math.max(0,equity()-used());
+const marginLevel=()=>used()>0?equity()/used()*100:Infinity;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}render()}
-function makeButton(label,fn,color){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.margin='5px 4px 0 0';if(color)b.style.background=color;b.addEventListener('click',fn);return b}
-function closePosition(p,reason,price){const i=state.positions.findIndex(x=>x.id===p.id);if(i<0)return;const result=pnl(p,price);state.balance+=result;state.history.unshift({...p,exit:price,exitAt:new Date().toISOString(),result,reason});state.history=state.history.slice(0,100);state.positions.splice(i,1)}
-function openPosition(order,price){const notional=Math.abs(price*order.units),margin=notional/order.leverage;if(margin>freeMargin()+0.000001)throw Error('Yetersiz serbest teminat. Hacmi düşür veya kaldıraç oranını artır.');state.positions.push({...order,id:state.nextId++,entry:price,lastPrice:price,notional,margin,openedAt:new Date().toISOString()})}
-function triggerPending(info,price){for(const o of [...state.pending]){if(o.market!==info.market||o.symbol!==info.symbol)continue;const hit=o.type==='buyLimit'?price<=o.orderPrice:o.type==='sellLimit'?price>=o.orderPrice:o.type==='buyStop'?price>=o.orderPrice:price<=o.orderPrice;if(hit){try{openPosition(o,o.orderPrice);state.pending=state.pending.filter(x=>x.id!==o.id)}catch(e){o.message=e.message}}}}
-function updateMarket(info,price){if(!Number.isFinite(price)||price<=0)return;triggerPending(info,price);for(const p of [...state.positions]){if(p.market!==info.market||p.symbol!==info.symbol)continue;p.lastPrice=price;const sl=p.sl>0&&(p.side==='BUY'?price<=p.sl:price>=p.sl),tp=p.tp>0&&(p.side==='BUY'?price>=p.tp:price<=p.tp);if(sl||tp){closePosition(p,sl?'Stop Loss':'Take Profit',sl?p.sl:p.tp);continue}if(marginLevel()<=STOP_OUT){closePosition(p,'Stop Out · %50 teminat seviyesi',price)}}}
+function close(reason,px){const p=state.open;if(!p)return;const result=pnl(p,px);state.balance+=result;p.exit=px;p.exitAt=new Date().toISOString();p.result=result;p.reason=reason;state.history.unshift(p);state.history=state.history.slice(0,100);state.open=null}
 function render(){
- const status=$('paperStatus'),metrics=$('paperMetrics'),open=$('paperOpen'),pending=$('paperPending'),history=$('paperHistory'),toggle=$('paperToggle');if(!status||!metrics||!open||!pending||!history||!toggle)return;
- const info=marketInfo(),price=currentPrice();$('paperAsk').textContent=Number.isFinite(price)&&price>0?px(price):'—';$('paperBid').textContent=Number.isFinite(price)&&price>0?px(price):'—';
- status.textContent=state.enabled?'Demo hesap aktif · Manuel emir modu':'Demo hesap duraklatıldı · Emir girişi kapalı';toggle.textContent=state.enabled?'Demo işlemleri duraklat':'Demo işlemleri başlat';
- const vals=[['Bakiye',money(state.balance)],['Öz kaynak',money(equity())],['Kullanılan teminat',money(usedMargin())],['Serbest teminat',money(freeMargin())],['Açık K/Z',money(positionsPnl())],['Teminat seviyesi',usedMargin()?marginLevel().toFixed(1)+'%':'—']];
+ const status=$('paperStatus'),metrics=$('paperMetrics'),open=$('paperOpen'),history=$('paperHistory'),toggle=$('paperToggle');if(!status||!metrics||!open||!history||!toggle)return;
+ const ml=marginLevel(),unreal=state.open?pnl(state.open,state.open.lastPrice||state.open.entry):0;
+ status.textContent=state.enabled?'Demo hesap aktif · Kaldıraçlı sanal işlemler':'Demo hesap duraklatıldı · Yeni sanal emir açılmaz.';
+ toggle.textContent=state.enabled?'Demo işlemleri duraklat':'Demo işlemleri başlat';
+ const vals=[['Bakiye',money(state.balance)],['Öz kaynak (Equity)',money(equity())],['Kullanılan teminat',money(used())],['Serbest teminat',money(free())],['Açık K/Z',money(unreal)],['Teminat seviyesi',used()?ml.toFixed(1)+'%':'—'],['Kaldıraç',lev()+'x'],['Kapanan işlem',String(state.history.length)],['Kârlı işlem',String(state.history.filter(x=>x.result>0).length)],['Kazanma oranı',state.history.length?(100*state.history.filter(x=>x.result>0).length/state.history.length).toFixed(1)+'%':'—']];
  metrics.replaceChildren();for(const [a,v] of vals){const d=document.createElement('div');d.className='metric';const s=document.createElement('small');s.textContent=a;const b=document.createElement('b');b.textContent=v;d.append(s,b);metrics.append(d)}
- open.replaceChildren();const active=state.positions.filter(p=>p.market===info.market&&p.symbol===info.symbol);if(!active.length)open.textContent='Bu enstrümanda açık pozisyon yok.';for(const p of active){const d=document.createElement('div');d.className='notice';const line=document.createElement('div');line.textContent=p.side+' · '+p.volume+' lot · '+p.leverage+'x · Giriş '+px(p.entry)+' · Anlık '+px(p.lastPrice)+' · SL '+(p.sl?px(p.sl):'—')+' · TP '+(p.tp?px(p.tp):'—')+' · K/Z '+money(pnl(p,p.lastPrice));d.append(line,makeButton('Pozisyonu kapat',()=>{closePosition(p,'Manuel kapatma',p.lastPrice);persist()},'#a8323e'));open.append(d)}
- pending.replaceChildren();const waiting=state.pending.filter(p=>p.market===info.market&&p.symbol===info.symbol);if(!waiting.length)pending.textContent='Bekleyen emir yok.';for(const p of waiting){const d=document.createElement('div');d.className='notice';d.textContent=p.type+' · '+p.side+' · '+p.volume+' lot · '+p.leverage+'x · Fiyat '+px(p.orderPrice);d.append(makeButton('Emri iptal et',()=>{state.pending=state.pending.filter(x=>x.id!==p.id);persist()}));pending.append(d)}
- history.replaceChildren();for(const p of state.history.slice(0,12)){const d=document.createElement('div'),a=document.createElement('div'),b=document.createElement('small');d.className='news';a.textContent=p.symbol+' '+p.side+' · '+p.volume+' lot · '+money(p.result)+' · '+p.reason;b.textContent=new Date(p.openedAt).toLocaleString('tr-TR')+' · '+px(p.entry)+' → '+px(p.exit);d.append(a,b);history.append(d)}
- updatePreview();
+ open.replaceChildren();if(state.open){const p=state.open,d=document.createElement('div');d.className='notice';d.textContent=p.market+' · '+p.symbol+' · '+(p.side==='AL'?'ALIŞ':'SATIŞ')+' · '+p.leverage+'x · Nominal '+money(p.notional)+' · Teminat '+money(p.margin)+' · Giriş '+price(p.entry)+' · Son '+price(p.lastPrice||p.entry)+' · Stop '+price(p.stop)+' · Hedef '+price(p.target)+' · Açık K/Z '+money(unreal);open.append(d)}else open.textContent='Açık demo pozisyonu yok.';
+ history.replaceChildren();for(const p of state.history.slice(0,8)){const d=document.createElement('div'),line=document.createElement('div'),sub=document.createElement('small');d.className='news';line.textContent=p.symbol+' '+p.side+' · '+p.leverage+'x · '+money(p.result)+' · '+p.reason;sub.textContent=new Date(p.openedAt).toLocaleString('tr-TR')+' → '+new Date(p.exitAt).toLocaleString('tr-TR')+' · '+price(p.entry)+' → '+price(p.exit);d.append(line,sub);history.append(d)}
 }
-function updatePreview(){const v=Number($('paperVolume')?.value||0),c=Number($('paperContract')?.value||1),p=Number($('paperOrderPrice')?.value||currentPrice()),lev=leverage(),n=v*c*p,m=n/lev;if($('paperMarginPreview'))$('paperMarginPreview').textContent='Tahmini teminat: '+money(m);if($('paperFreePreview'))$('paperFreePreview').textContent='Serbest: '+money(freeMargin());}
-function order(side){try{if(!state.enabled)throw Error('Demo hesabı duraklatılmış.');const info=marketInfo(),live=currentPrice(),type=$('paperOrderType').value,volume=Number($('paperVolume').value),contract=Number($('paperContract').value),lev=leverage();if(!Number.isFinite(live)||live<=0)throw Error('Önce geçerli piyasa fiyatı yüklenmeli.');if(!(volume>0&&volume<=100))throw Error('Lot hacmi 0 ile 100 arasında olmalı.');if(!(contract>0))throw Error('Lot sözleşme büyüklüğünü kontrol et.');const orderPrice=type==='market'?live:Number($('paperOrderPrice').value||0);if(type!=='market'&&!(orderPrice>0))throw Error('Bekleyen emir için fiyat gir.');const sl=Number($('paperSL').value||0),tp=Number($('paperTP').value||0);if(sl&&((side==='BUY'&&sl>=orderPrice)||(side==='SELL'&&sl<=orderPrice)))throw Error('Stop Loss yönü işlem yönüne uygun değil.');if(tp&&((side==='BUY'&&tp<=orderPrice)||(side==='SELL'&&tp>=orderPrice)))throw Error('Take Profit yönü işlem yönüne uygun değil.');const units=volume*contract,base={market:info.market,symbol:info.symbol,side,type,volume,contract,units,leverage:lev,sl,tp};if(type==='market'){openPosition(base,live);$('paperOrderMessage').textContent='Piyasa emri sanal olarak açıldı.'}else{const matches=(type.startsWith('buy')&&side==='BUY')||(type.startsWith('sell')&&side==='SELL');if(!matches)throw Error('Emir türü ile BUY/SELL yönü uyuşmuyor.');const isLimit=type.endsWith('Limit');if(isLimit&&((side==='BUY'&&orderPrice>=live)||(side==='SELL'&&orderPrice<=live)))throw Error('Limit fiyatı mevcut piyasa fiyatının doğru tarafında olmalı.');if(!isLimit&&((side==='BUY'&&orderPrice<=live)||(side==='SELL'&&orderPrice>=live)))throw Error('Stop fiyatı mevcut piyasa fiyatının doğru tarafında olmalı.');const notional=orderPrice*units,margin=notional/lev;if(margin>freeMargin())throw Error('Bekleyen emir için tahmini teminat yetersiz.');state.pending.push({...base,id:state.nextId++,orderPrice,createdAt:new Date().toISOString()});$('paperOrderMessage').textContent='Bekleyen emir kaydedildi.'}state.leverage=lev;persist()}catch(e){$('paperOrderMessage').textContent=e.message}}
-window.paperTradeSignal=({market,symbol,price})=>{updateMarket({market,symbol},price);persist()};
-['paperVolume','paperContract','paperOrderPrice','paperLeverage'].forEach(id=>$(id)?.addEventListener('input',updatePreview));
-$('paperBuy')?.addEventListener('click',()=>order('BUY'));$('paperSell')?.addEventListener('click',()=>order('SELL'));
-$('paperOrderType')?.addEventListener('change',()=>{const t=$('paperOrderType').value;const side=t.startsWith('sell')?'SELL':'BUY';$('paperOrderMessage').textContent=t==='market'?'Piyasa fiyatından anında sanal işlem açılır.':'Bekleyen emir, fiyat koşulu gerçekleşince açılır.';updatePreview()});
+window.paperTradeSignal=({market,symbol,side,price:px,stop,target,strength})=>{
+ if(!Number.isFinite(px)||px<=0)return;let closed=false;
+ if(state.open){const p=state.open;if(p.market===market&&p.symbol===symbol){p.lastPrice=px;const hitStop=p.side==='AL'?px<=p.stop:px>=p.stop,hitTarget=p.side==='AL'?px>=p.target:px<=p.target;if(hitStop||hitTarget){close(hitStop?'Stop-loss':'Take-profit',hitStop?p.stop:p.target);closed=true}else if(marginLevel()<=STOP_OUT){close('Stop-out · teminat seviyesi %50',px);closed=true}}}
+ if(!state.enabled){persist();return}
+ if(!state.open&&!closed&&side!=='BEKLE'&&Number(strength)>=70){const k=market+'|'+symbol,last=state.lastEntry[k]||0;if(Date.now()-last>=COOLDOWN){const leverage=lev(),margin=Math.min(BASE_MARGIN,Math.max(0,state.balance*.5)),notional=margin*leverage;if(margin>0&&notional>0){state.open={market,symbol,side,entry:px,lastPrice:px,stop,target,strength,openedAt:new Date().toISOString(),leverage,margin,notional};state.leverage=leverage;state.lastEntry[k]=Date.now()}}}
+ persist()
+};
+$('paperLeverage')?.addEventListener('change',()=>{state.leverage=lev();persist()});
 $('paperToggle')?.addEventListener('click',()=>{state.enabled=!state.enabled;persist()});
-$('paperReset')?.addEventListener('click',()=>{if(!confirm('Sanal bakiye, açık pozisyonlar ve tüm emir geçmişi sıfırlansın mı?'))return;state={enabled:true,balance:START,positions:[],pending:[],history:[],leverage:10,nextId:1};if($('paperLeverage'))$('paperLeverage').value='10';persist()});
+$('paperReset')?.addEventListener('click',()=>{if(!confirm('Demo bakiyesi ve tüm demo işlem geçmişi sıfırlansın mı?'))return;state={enabled:true,balance:START,open:null,history:[],lastEntry:{},leverage:10};if($('paperLeverage'))$('paperLeverage').value='10';persist()});
 if($('paperLeverage'))$('paperLeverage').value=String(state.leverage||10);
-function suggestedContract(){const {market,symbol}=marketInfo();if(market==='forex'||market==='turkey')return 100000;if(market==='metals')return symbol==='XAU/USD'?100:5000;if(market==='commodities')return symbol==='NATGAS/USD'?10000:1000;return 1}
-function syncContract(){if($('paperContract'))$('paperContract').value=String(suggestedContract());updatePreview()}
-$('market')?.addEventListener('change',syncContract);$('symbol')?.addEventListener('change',syncContract);
-syncContract();
-const type=$('paperOrderType');if(type)type.addEventListener('change',()=>{const t=type.value;if(t==='market')$('paperOrderPrice').value='';else if(!$('paperOrderPrice').value)$('paperOrderPrice').value=String(currentPrice()||'')});
 render();
 })();
