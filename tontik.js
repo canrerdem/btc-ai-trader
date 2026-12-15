@@ -3,11 +3,13 @@
   if(!panel||!toggle)return;
   let report=null,training=null,learning=null,busy=false;
   const add=(who,msg)=>{const el=document.createElement("div");el.className="tontik-msg "+who;el.textContent=msg;$("tontikMessages").append(el);$("tontikMessages").scrollTop=$("tontikMessages").scrollHeight;};
-  async function jsonFile(path){try{const r=await fetch("./"+path+"?ts="+Date.now(),{cache:"no-store"});return r.ok?await r.json():null;}catch(_){return null;}}
+  async function jsonFile(path){const url=new URL(path,document.baseURI);url.searchParams.set("v",String(Date.now()));try{const r=await fetch(url.href,{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error(path+" HTTP "+r.status);return await r.json();}catch(e){console.warn("Tontik veri yükleme:",e);return {__error:e.message};}}
   async function loadReport(){
     $("tontikScanStatus").textContent="Son tarama raporu kontrol ediliyor…";
     report=await jsonFile("tontik-report.json");learning=await jsonFile("tontik-learning.json");training=await jsonFile("tontik-training-report.json");
-    if(report){$("tontikScanStatus").textContent="Son bulut taraması: "+new Date(report.generatedAt).toLocaleString("tr-TR")+" · "+(report.results||[]).length+" analiz";$("tontikReport").replaceChildren();
+    if(report?.__error){$("tontikScanStatus").textContent="Veri dosyası yüklenemedi: "+report.__error+" · Sayfayı yenileyip tekrar dene.";report=null;}
+    if(learning?.__error)learning=null;if(training?.__error)training=null;
+    if(report){$("tontikScanStatus").textContent="Son bulut taraması: "+new Date(report.generatedAt).toLocaleString("tr-TR")+" · "+(report.results||[]).length+" analiz · "+(report.provider||"");$("tontikReport").replaceChildren();
       (report.results||[]).slice().sort((a,b)=>b.score-a.score).forEach(x=>{const d=document.createElement("div"),s=document.createElement("span"),b=document.createElement("b");d.className="tontik-result";s.textContent=x.symbol+" · "+x.interval.toUpperCase();b.textContent=x.signal+" · "+x.score+"/90";d.append(s,b);$("tontikReport").append(d);});
     }else $("tontikScanStatus").textContent="Henüz yayımlanmış tarama raporu yok.";
     if(learning){const c=learning.labeledCount||{};$("tontikLearningStatus").textContent="Öğrenme günlüğü: "+(learning.recordCount||0)+" kayıt · 1s "+(c["1h"]||0)+" / 4s "+(c["4h"]||0)+" / 24s "+(c["24h"]||0)+" etiket";}
