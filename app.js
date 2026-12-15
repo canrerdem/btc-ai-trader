@@ -31,49 +31,59 @@ function init(){if(!window.LightweightCharts)return;chart=LightweightCharts.crea
 async function getBars(marketArg=market,symbolArg=symbol,tfArg=tf){if(marketArg==='crypto'){let interval=tfArg==='15min'?'15m':tfArg==='1h'?'1h':tfArg==='4h'?'4h':'1d';let r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(symbolArg)+'&interval='+interval+'&limit=220');if(!r.ok)throw Error('Binance mum verisi alınamadı (HTTP '+r.status+')');let data=await r.json();if(!Array.isArray(data))throw Error(data.msg||'Binance mum verisi geçersiz');return data.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}))}
 if(marketArg==='metals'&&symbolArg==='XAU/USD'){const iv=tfArg==='15min'?'15m':tfArg==='1h'?'1h':tfArg==='4h'?'1h':'1d';const range=tfArg==='15min'?'5d':tfArg==='1h'?'3mo':tfArg==='4h'?'3mo':'2y';const xr=await fetch('https://xaus.com/api/v1/chart?symbol=xau&range='+range+'&interval='+iv,{cache:'no-store'});if(!xr.ok)throw Error('Altın grafik servisi HTTP '+xr.status);const xd=await xr.json();const pts=Array.isArray(xd.points)?xd.points:[];const out=pts.map(x=>({time:+x.t,open:+x.o,high:+x.h,low:+x.l,close:+x.c,volume:x.v==null?null:+x.v})).filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.open)&&Number.isFinite(x.high)&&Number.isFinite(x.low)&&Number.isFinite(x.close));if(out.length>=20)return out;throw Error('Altın grafik servisi yeterli OHLC verisi döndürmedi.');}if(!tdkey)throw Error('Geleneksel piyasa verileri için Twelve Data API anahtarı eksik.');let interval=tfArg==='15min'?'15min':tfArg==='1h'?'1h':tfArg==='4h'?'4h':'1day';let u='https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(symbolArg)+'&interval='+interval+'&outputsize=220&timezone=UTC&apikey='+encodeURIComponent(tdkey);let r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('Twelve Data mum servisi HTTP '+r.status);let d=await r.json();if(d.status==='error'||!Array.isArray(d.values))throw Error('Twelve Data: '+(d.message||d.code||'Mum verisi alınamadı.'));let rows=d.values.slice().reverse().map(x=>({time:Math.floor(new Date(x.datetime.endsWith('Z')?x.datetime:x.datetime.replace(' ','T')+'Z').getTime()/1000),open:+x.open,high:+x.high,low:+x.low,close:+x.close,volume:x.volume==null?null:+x.volume})).filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.close));if(rows.length<20)throw Error('Yeterli mum verisi döndürülmedi.');return rows}
 async function getQuote(marketArg=market,symbolArg=symbol){if(marketArg==='crypto'){let r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(symbolArg));if(!r.ok)throw Error('Binance fiyat servisi HTTP '+r.status);let d=await r.json();return{price:+d.lastPrice,change:+d.priceChangePercent,high:+d.highPrice,low:+d.lowPrice}}if(marketArg==='metals'&&symbolArg==='XAU/USD'){const r=await fetch('https://xaus.com/api/v1/spot?compact=1',{cache:'no-store'});if(!r.ok)throw Error('Altın spot servisi HTTP '+r.status);const d=await r.json();const price=Number(d.spot_usd_oz??d.xau?.price);if(!Number.isFinite(price)||price<=0)throw Error('Altın spot servisi geçerli fiyat döndürmedi.');return{price,change:NaN,high:NaN,low:NaN,source:'XAUS',dataState:d.data_state?.status||'unknown',asOf:d.price_as_of||d.data_state?.as_of||d.updated_at||null,stale:!!d.stale}}if(!tdkey)throw Error('Geleneksel piyasa verileri için Twelve Data API anahtarı eksik.');const base='https://api.twelvedata.com/';let suffix='&apikey='+encodeURIComponent(tdkey);let r=await fetch(base+'quote?symbol='+encodeURIComponent(symbolArg)+suffix,{cache:'no-store'});if(!r.ok)throw Error('Twelve Data fiyat servisi HTTP '+r.status);let d=await r.json();let price=Number(d.close);if(d.status==='error'||!Number.isFinite(price)||price<=0){let pr=await fetch(base+'price?symbol='+encodeURIComponent(symbolArg)+suffix,{cache:'no-store'});if(!pr.ok)throw Error('Twelve Data fiyat yedeği HTTP '+pr.status);let pd=await pr.json();price=Number(pd.price);if(pd.status==='error'||!Number.isFinite(price)||price<=0)throw Error('Twelve Data: '+(d.message||pd.message||'Fiyat alınamadı.'));return{price,change:NaN,high:NaN,low:NaN}}return{price,change:Number(d.percent_change),high:Number(d.high),low:Number(d.low)}}
-let liveSocket=null,liveReconnect=null,liveSocketKey='';
-let liveHeartbeat=null;function stopLiveStream(){if(liveReconnect){clearTimeout(liveReconnect);liveReconnect=null}if(liveHeartbeat){clearInterval(liveHeartbeat);liveHeartbeat=null}if(liveSocket){liveSocket.onclose=null;try{liveSocket.close()}catch{}liveSocket=null}liveSocketKey=''}
+let liveSocket=null,liveReconnect=null,liveSocketKey='',liveHeartbeat=null,liveTickAt=0,liveDayVolume=null;
+function stopLiveStream(){
+ if(liveReconnect){clearTimeout(liveReconnect);liveReconnect=null}
+ if(liveHeartbeat){clearInterval(liveHeartbeat);liveHeartbeat=null}
+ if(liveSocket){liveSocket.onclose=null;try{liveSocket.close()}catch{}liveSocket=null}
+ liveSocketKey='';liveTickAt=0;liveDayVolume=null;
+}
+function applyLiveTick(d,key){
+ if(liveSocketKey!==key||!d||d.event!=='price')return;
+ const incoming=String(d.symbol||'').toUpperCase(),expected=String(symbol).toUpperCase();
+ if(incoming!==expected)return;
+ const px=Number(d.price),stamp=Number(d.timestamp)||Date.now()/1000;
+ if(!Number.isFinite(px)||px<=0)return;
+ liveTickAt=Date.now();
+ if(Number.isFinite(Number(d.day_volume)))liveDayVolume=Number(d.day_volume);
+ $('price').textContent=fmt(px,5);
+ $('updated').textContent='Canlı tik · '+new Date(stamp*1000).toLocaleTimeString('tr-TR');
+ $('connection').textContent='CANLI AKIŞ · Twelve Data · '+symbol;
+ const bid=Number(d.bid),ask=Number(d.ask);
+ $('change').textContent='Anlık fiyat'+(Number.isFinite(bid)&&bid>0?' · Alış '+fmt(bid,5):'')+(Number.isFinite(ask)&&ask>0?' · Satış '+fmt(ask,5):'')+(liveDayVolume!==null?' · Günlük hacim '+fmt(liveDayVolume,0):'');
+ const secs=tf==='15min'?900:tf==='1h'?3600:tf==='4h'?14400:86400,slot=Math.floor(stamp/secs)*secs,last=bars.at(-1);
+ if(last&&last.time===slot){last.high=Math.max(last.high,px);last.low=Math.min(last.low,px);last.close=px;if(liveDayVolume!==null)last.volume=liveDayVolume}
+ else if(!last||slot>last.time){bars.push({time:slot,open:last?last.close:px,high:px,low:px,close:px,volume:liveDayVolume});if(bars.length>220)bars=bars.slice(-220)}
+ const cur=bars.at(-1);
+ if(cur&&cur.time===slot){series?.update({time:cur.time,open:cur.open,high:cur.high,low:cur.low,close:cur.close});analyze()}
+}
 function startLiveStream(){
  stopLiveStream();
- if(!('WebSocket'in window))return;
- if(market==='metals'&&symbol==='XAU/USD'){
-  if(!tdkey){$('connection').textContent='Canlı altın akışı için Twelve Data anahtarı gerekli';return}
-  const key='gold|'+symbol+'|'+tf;liveSocketKey=key;let retry=2000;
-  const connect=()=>{if(liveSocketKey!==key)return;try{liveSocket=new WebSocket('wss://ws.twelvedata.com/v1/quotes/price?apikey='+encodeURIComponent(tdkey))}catch(e){$('connection').textContent='Altın canlı bağlantısı açılamadı';return}
-   liveSocket.onopen=()=>{if(liveSocketKey!==key)return;retry=2000;$('connection').textContent='BAĞLANIYOR · XAU/USD';liveSocket.send(JSON.stringify({action:'subscribe',params:{symbols:'XAU/USD'}}));if(liveHeartbeat)clearInterval(liveHeartbeat);liveHeartbeat=setInterval(()=>{if(liveSocket?.readyState===WebSocket.OPEN)liveSocket.send(JSON.stringify({action:'heartbeat'}))},10000)};
-   liveSocket.onmessage=ev=>{if(liveSocketKey!==key)return;try{const d=JSON.parse(ev.data);if(d.event==='subscribe-status'){if(d.status==='ok'&&d.success?.some(x=>x.symbol==='XAU/USD'))$('connection').textContent='CANLI AKIŞ · Twelve Data · XAU/USD';if(d.fails?.length)$('connection').textContent='Altın akışı reddedildi · '+(d.fails[0].message||d.fails[0].symbol||'Plan erişimini kontrol et');return}if(d.event!=='price'||d.symbol!=='XAU/USD')return;const px=Number(d.price),stamp=Number(d.timestamp)||Date.now()/1000;if(!Number.isFinite(px)||px<=0)return;$('price').textContent=fmt(px,5);$('updated').textContent=new Date(stamp*1000).toLocaleTimeString('tr-TR');$('connection').textContent='CANLI AKIŞ · XAU/USD';$('change').textContent='Anlık fiyat · '+(d.bid?'Alış '+fmt(Number(d.bid),5)+' · ':'')+(d.ask?'Satış '+fmt(Number(d.ask),5):'');const secs=tf==='15min'?900:tf==='1h'?3600:tf==='4h'?14400:86400,slot=Math.floor(stamp/secs)*secs,last=bars.at(-1);if(last&&last.time===slot){last.high=Math.max(last.high,px);last.low=Math.min(last.low,px);last.close=px}else if(!last||slot>last.time){bars.push({time:slot,open:last?last.close:px,high:px,low:px,close:px,volume:null});if(bars.length>220)bars=bars.slice(-220)}const cur=bars.at(-1);if(cur&&cur.time===slot){series?.update({time:cur.time,open:cur.open,high:cur.high,low:cur.low,close:cur.close});analyze()}}catch(e){console.warn('XAU WebSocket message',e)}};
-   liveSocket.onerror=()=>{if(liveSocketKey===key)$('connection').textContent='Altın canlı bağlantısı yenileniyor…'};
-   liveSocket.onclose=()=>{if(liveSocketKey!==key)return;if(liveHeartbeat){clearInterval(liveHeartbeat);liveHeartbeat=null}$('connection').textContent='Altın akışı kesildi · yeniden bağlanıyor';liveReconnect=setTimeout(connect,retry);retry=Math.min(retry*2,30000)};
-  };
-  connect();return;
+ if(!('WebSocket'in window)){$('connection').textContent='Bu tarayıcı canlı bağlantıyı desteklemiyor';return}
+ if(market==='crypto'){
+  const key='binance|'+symbol.toLowerCase()+'|'+tf;liveSocketKey=key;
+  const iv=tf==='15min'?'15m':tf==='1h'?'1h':tf==='4h'?'4h':'1d';
+  const url='wss://stream.binance.com:9443/stream?streams='+encodeURIComponent(symbol.toLowerCase()+'@ticker')+'/'+encodeURIComponent(symbol.toLowerCase()+'@kline_'+iv);
+  let retry=1500;
+  const connect=()=>{if(liveSocketKey!==key)return;try{liveSocket=new WebSocket(url)}catch(e){$('connection').textContent='Binance canlı bağlantısı açılamadı';return}
+   liveSocket.onopen=()=>{if(liveSocketKey===key){retry=1500;$('connection').textContent='BAĞLANDI · Binance · tik bekleniyor · '+symbol}};
+   liveSocket.onmessage=ev=>{if(liveSocketKey!==key||market!=='crypto'||symbol.toLowerCase()+'|'+tf!==key.replace('binance|',''))return;try{const msg=JSON.parse(ev.data),d=msg.data;if(!d)return;if(d.e==='24hrTicker'){const px=+d.c,chg=+d.P;if(Number.isFinite(px))$('price').textContent=fmt(px,5);$('change').textContent='24s değişim: '+(Number.isFinite(chg)?chg.toFixed(2)+'%':'—')+' · Yüksek '+fmt(+d.h,5)+' · Düşük '+fmt(+d.l,5);$('change').style.color=chg>=0?'#25d695':'#ff647c';$('updated').textContent='Canlı tik · '+new Date(d.E||Date.now()).toLocaleTimeString('tr-TR');liveTickAt=Date.now()}else if(d.e==='kline'&&d.k){const k=d.k,candle={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};if(bars.length&&bars.at(-1).time===candle.time)bars[bars.length-1]=candle;else bars.push(candle);if(bars.length>220)bars=bars.slice(-220);series?.update({time:candle.time,open:candle.open,high:candle.high,low:candle.low,close:candle.close});analyze();$('connection').textContent='CANLI AKIŞ · Binance · '+symbol;liveTickAt=Date.now()}}catch(e){console.warn('Binance canlı veri mesajı okunamadı',e)}};
+   liveSocket.onerror=()=>{if(liveSocketKey===key)$('connection').textContent='Binance canlı bağlantısı yenileniyor…'};
+   liveSocket.onclose=()=>{if(liveSocketKey!==key)return;$('connection').textContent='Binance akışı kesildi · yeniden bağlanıyor';liveReconnect=setTimeout(connect,retry);retry=Math.min(retry*2,30000)};
+  };connect();return;
  }
- if(market!=='crypto')return;
- const key=symbol.toLowerCase()+'|'+tf;liveSocketKey=key;
- const iv=tf==='15min'?'15m':tf==='1h'?'1h':tf==='4h'?'4h':'1d';
- const url='wss://stream.binance.com:9443/stream?streams='+encodeURIComponent(symbol.toLowerCase()+'@ticker')+'/'+encodeURIComponent(symbol.toLowerCase()+'@kline_'+iv);
- let retry=1500;
- try{liveSocket=new WebSocket(url)}catch{return}
- liveSocket.onopen=()=>{if(liveSocketKey===key){retry=1500;$('connection').textContent='CANLI · Binance WebSocket · '+symbol}}
- liveSocket.onmessage=ev=>{
-  if(liveSocketKey!==key||market!=='crypto'||symbol.toLowerCase()+'|'+tf!==key)return;
-  try{const msg=JSON.parse(ev.data),d=msg.data;if(!d)return;
-   if(d.e==='24hrTicker'){
-    const px=+d.c,chg=+d.P;if(Number.isFinite(px))$('price').textContent=fmt(px,5);
-    $('change').textContent='24s değişim: '+(Number.isFinite(chg)?chg.toFixed(2)+'%':'—')+' · Yüksek '+fmt(+d.h,5)+' · Düşük '+fmt(+d.l,5);
-    $('change').style.color=chg>=0?'#25d695':'#ff647c';
-    $('updated').textContent=new Date(d.E||Date.now()).toLocaleTimeString('tr-TR');
-   }else if(d.e==='kline'&&d.k){
-    const k=d.k,candle={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
-    if(bars.length&&bars[bars.length-1].time===candle.time)bars[bars.length-1]=candle;else bars.push(candle);
-    if(bars.length>220)bars=bars.slice(-220);
-    series?.update({time:candle.time,open:candle.open,high:candle.high,low:candle.low,close:candle.close});
-    analyze();
-    $('connection').textContent='CANLI · Binance WebSocket · '+symbol;
-   }
-  }catch(e){console.warn('Canlı veri mesajı okunamadı',e)}
- };
- liveSocket.onerror=()=>{if(liveSocketKey===key)$('connection').textContent='Canlı bağlantı yenileniyor…'};
- liveSocket.onclose=()=>{if(liveSocketKey!==key||market!=='crypto')return;$('connection').textContent='Canlı bağlantı koptu · yeniden bağlanıyor…';liveReconnect=setTimeout(()=>{if(liveSocketKey===key)startLiveStream()},retry);retry=Math.min(retry*2,30000)};
+ if(!tdkey){$('connection').textContent='Canlı akış için Twelve Data API anahtarı gerekli';return}
+ const key='twelvedata|'+market+'|'+symbol;liveSocketKey=key;let retry=2000;
+ const connect=()=>{if(liveSocketKey!==key)return;try{liveSocket=new WebSocket('wss://ws.twelvedata.com/v1/quotes/price?apikey='+encodeURIComponent(tdkey))}catch(e){$('connection').textContent='Twelve Data canlı bağlantısı açılamadı';return}
+  liveSocket.onopen=()=>{if(liveSocketKey!==key)return;retry=2000;$('connection').textContent='BAĞLANDI · Twelve Data · abonelik bekleniyor · '+symbol;liveSocket.send(JSON.stringify({action:'subscribe',params:{symbols:symbol}}));if(liveHeartbeat)clearInterval(liveHeartbeat);liveHeartbeat=setInterval(()=>{if(liveSocket?.readyState===WebSocket.OPEN)liveSocket.send(JSON.stringify({action:'heartbeat'}))},10000)};
+  liveSocket.onmessage=ev=>{if(liveSocketKey!==key)return;try{const d=JSON.parse(ev.data);
+   if(d.event==='subscribe-status'){const ok=(d.success||[]).some(x=>String(x.symbol||'').toUpperCase()===String(symbol).toUpperCase());const fail=(d.fails||[]).find(x=>String(x.symbol||'').toUpperCase()===String(symbol).toUpperCase())||(d.fails||[])[0];if(ok)$('connection').textContent='ABONE OLUNDU · ilk canlı tik bekleniyor · '+symbol;if(fail)$('connection').textContent='CANLI ABONELİK REDDEDİLDİ · '+(fail.message||fail.code||fail.symbol||'Sağlayıcı yetkisi / sembol kapsamı');return}
+   if(d.event==='price'){applyLiveTick(d,key);return}
+   if(d.event==='error'||d.status==='error')$('connection').textContent='VERİ SAĞLAYICI HATASI · '+(d.message||d.code||'Twelve Data'); 
+  }catch(e){console.warn('Twelve Data WebSocket mesajı okunamadı',e)}};
+  liveSocket.onerror=()=>{if(liveSocketKey===key)$('connection').textContent='Twelve Data bağlantı hatası · yeniden deneniyor'};
+  liveSocket.onclose=ev=>{if(liveSocketKey!==key)return;if(liveHeartbeat){clearInterval(liveHeartbeat);liveHeartbeat=null}$('connection').textContent='Twelve Data akışı kesildi ('+ev.code+') · yeniden bağlanıyor';liveReconnect=setTimeout(connect,retry);retry=Math.min(retry*2,30000)};
+ };connect();
 }
 function analyze(){if(bars.length<55)return;let c=bars.map(x=>x.close),p=c.at(-1),e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),rv=rsi(c),[m,s]=macd(c),vol=bars.at(-1).volume,vs=bars.slice(-21,-1).map(x=>x.volume).filter(Number.isFinite),avg=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,L=0,S=0,why=[];if(p>e20){L++;why.push('Fiyat EMA20 üzerinde')}else{S++;why.push('Fiyat EMA20 altında')}if(e20>e50){L++;why.push('EMA20, EMA50 üzerinde')}else{S++;why.push('EMA20, EMA50 altında')}if(m>s){L++;why.push('MACD yukarı kesişimde')}else{S++;why.push('MACD aşağı kesişimde')}if(rv>52&&rv<70)L++;else if(rv<48&&rv>30)S++;if(avg&&vol!==null&&vol>avg*1.2){p>bars.at(-2).close?L++:S++;why.push('Hacim ortalamanın üzerinde')}let side=L-S>=2?'ALIM FIRSATI':S-L>=2?'SATIŞ FIRSATI':'BEKLE',strength=Math.min(95,Math.round(50+Math.abs(L-S)*12+Math.abs(rv-50)*.25)),atr=bars.slice(-14).reduce((a,x)=>a+x.high-x.low,0)/14,dir=side==='ALIM FIRSATI'?1:side==='SATIŞ FIRSATI'?-1:0;$('rsi').textContent=rv.toFixed(1);$('macd').textContent=m.toFixed(6);$('ema').textContent=fmt(e20,5)+' / '+fmt(e50,5);$('volume').textContent=vol===null?'Sağlayıcı hacmi yok':avg&&vol>avg*1.2?'Ort. üstü':'Normal';$('signal').className='signal '+(dir>0?'long':dir<0?'short':'');$('signal').querySelector('strong').textContent=side;$('score').textContent='Koşul puanı: '+strength+'/100 · ALIM '+L+' / SATIŞ '+S;$('bar').style.width=strength+'%';$('reason').textContent=why.join(' · ')+(dir===0?' · Yeterli teyit yok.':'');$('entry').textContent=dir?fmt(p,5):'—';$('stop').textContent=dir?fmt(p-dir*atr*1.5,5):'—';$('target').textContent=dir?fmt(p+dir*atr*2,5):'—';window.paperTradeSignal?.({market,symbol,side:dir>0?'AL':dir<0?'SAT':'BEKLE',price:p,stop:dir?p-dir*atr*1.5:null,target:dir?p+dir*atr*2:null,strength});const sample=bars.slice(-51,-1),hi=Math.max(...sample.map(x=>x.high)),lo=Math.min(...sample.map(x=>x.low)),cl=sample.at(-1)?.close,pivot=(hi+lo+cl)/3,r1=2*pivot-lo,s1=2*pivot-hi,r2=pivot+(hi-lo),s2=pivot-(hi-lo),fmtLevel=x=>fmt(x,5);if(sample.length>=20&&[hi,lo,cl,pivot].every(Number.isFinite)){$('resistance2').textContent=fmtLevel(r2);$('resistance1').textContent=fmtLevel(r1);$('pivotPoint').textContent=fmtLevel(pivot);$('support1').textContent=fmtLevel(s1);$('support2').textContent=fmtLevel(s2);$('srDistance').textContent=((p-pivot)/pivot*100).toFixed(2)+'% · pivot';$('srTime').textContent='Hesaplandı · '+new Date().toLocaleTimeString('tr-TR');$('srBasis').textContent=symbol+' · '+tf+' · Son 50 tamamlanmış mum';}else{$('srTime').textContent='Yeterli veri yok';}$('updated').textContent=new Date().toLocaleTimeString('tr-TR');if(dir&&side!==lastSignal){if('Notification'in window&&Notification.permission==='granted')navigator.serviceWorker?.ready.then(reg=>reg.showNotification('MARKET AI RADAR · '+symbol,{body:side+' | '+strength+'/100 | Referans: '+fmt(p,5),icon:'./icon.svg'})).catch(()=>{});lastSignal=side}}
 async function refresh(){
@@ -84,14 +94,14 @@ async function refresh(){
   const q=await getQuote(activeMarket,activeSymbol);
   if(requestId!==marketRequestId)return;
   if(q&&Number.isFinite(q.price)){
-   if(!(activeMarket==='metals'&&activeSymbol==='XAU/USD'&&liveSocket?.readyState===WebSocket.OPEN))$('price').textContent=fmt(q.price,5);
+   if(!(liveSocket?.readyState===WebSocket.OPEN&&liveSocketKey))$('price').textContent=fmt(q.price,5);
    if(activeMarket==='metals'&&activeSymbol==='XAU/USD'){$('connection').textContent=q.dataState==='fresh'&&!q.stale?'CANLI · XAUS / XAU/USD':q.stale||q.dataState==='stale'?'GECİKMELİ VERİ · XAUS':'VERİ ALINDI · XAUS';$('updated').textContent=q.asOf?'Kaynak zamanı: '+new Date(q.asOf).toLocaleTimeString('tr-TR'):'Güncellendi: '+new Date().toLocaleTimeString('tr-TR');}
    $('change').textContent='24s değişim: '+(Number.isFinite(q.change)?q.change.toFixed(2)+'%':'—')+' · Yüksek '+(q.high?fmt(q.high,5):'—')+' · Düşük '+(q.low?fmt(q.low,5):'—');
    $('change').style.color=q.change>=0?'#25d695':'#ff647c';
   }else $('price').textContent='—';
   const freshBars=await getBars(activeMarket,activeSymbol,activeTf);
   if(requestId!==marketRequestId)return;
-  bars=freshBars;series?.setData(bars);analyze();
+  if(!(liveSocket?.readyState===WebSocket.OPEN&&liveTickAt&&Date.now()-liveTickAt<30000)){bars=freshBars;series?.setData(bars);analyze();}
   if(!(activeMarket==='metals'&&activeSymbol==='XAU/USD'))$('connection').textContent='Veri güncel · '+activeSymbol;else if($('connection').textContent.startsWith('CANLI'))$('connection').textContent='CANLI · XAUS / XAU/USD';
  }catch(e){
   if(requestId!==marketRequestId)return;
