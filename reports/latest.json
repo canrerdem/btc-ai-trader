@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T19:33:13.312235+00:00",
+  "generated_at": "2026-12-16T11:45:01.722973+00:00",
   "symbol": "BTCUSDT",
   "market": "Binance Spot, long-only, no leverage",
   "lookback_days": 180,
@@ -49,34 +49,34 @@
       "htf_candles": 1259,
       "train_fraction": 70,
       "train": {
-        "trades": 116,
-        "win_rate": 46.55172413793103,
-        "net_return": -17.64123643809935,
-        "max_drawdown": 18.72348237833715,
-        "expectancy": -0.16583586622408936,
-        "profit_factor": 0.5052437518744592,
-        "stops": 55,
-        "targets": 52
+        "trades": 99,
+        "win_rate": 41.41414141414141,
+        "net_return": -17.536746507128342,
+        "max_drawdown": 18.692423055338175,
+        "expectancy": -0.19298172505974107,
+        "profit_factor": 0.4939784756071961,
+        "stops": 53,
+        "targets": 37
       },
       "out_of_sample": {
-        "trades": 3,
-        "win_rate": 0.0,
-        "net_return": -1.8909294633026152,
-        "max_drawdown": 1.8909294633026152,
-        "expectancy": -0.6343205602109058,
-        "profit_factor": 0.0,
-        "stops": 3,
-        "targets": 0
+        "trades": 10,
+        "win_rate": 10.0,
+        "net_return": -4.901975780433821,
+        "max_drawdown": 4.901975780433821,
+        "expectancy": -0.500667265053984,
+        "profit_factor": 0.10809461573004218,
+        "stops": 9,
+        "targets": 1
       },
       "parameters": {
-        "trend_ema": 100,
+        "trend_ema": 50,
         "stop_atr": 1.8,
-        "target_atr": 2.2,
+        "target_atr": 2.6,
         "max_hold": 36
       },
       "selected_on_train": true,
       "grid_candidates_with_12plus_train_trades": 81,
-      "oos_sample_sufficient": false
+      "oos_sample_sufficient": true
     }
   ],
   "errors": []
