@@ -1,11 +1,11 @@
 {
-  "trainedAt": "2026-12-19T14:17:03.369082+00:00",
+  "trainedAt": "2026-12-19T18:37:31.614546+00:00",
   "totalSamples": 7131,
   "trainSamples": 5164,
   "testSamples": 1967,
   "datasetSources": {
     "historicalSamples": 9248,
-    "liveSamples": 170
+    "liveSamples": 180
   },
   "chronologicalSplit": "timestamp-grouped 75/25 holdout",
   "status": "REJECTED_CANDIDATE",
