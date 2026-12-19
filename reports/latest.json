@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T05:14:36.451110+00:00",
+  "generated_at": "2026-12-19T12:09:19.946421+00:00",
   "symbol": "BTCUSDT",
   "market": "Binance Spot, long-only, no leverage",
   "lookback_days": 180,
@@ -25,11 +25,11 @@
       },
       "out_of_sample": {
         "trades": 17,
-        "win_rate": 23.52941176470588,
-        "net_return": -5.269465904250059,
-        "max_drawdown": 5.269465904250059,
-        "expectancy": -0.316757663982525,
-        "profit_factor": 0.2617448810601843,
+        "win_rate": 29.411764705882355,
+        "net_return": -4.993889508204519,
+        "max_drawdown": 5.1268873085443705,
+        "expectancy": -0.29967128852998587,
+        "profit_factor": 0.2868745503822675,
         "stops": 10,
         "targets": 4
       },
@@ -49,34 +49,34 @@
       "htf_candles": 1259,
       "train_fraction": 70,
       "train": {
-        "trades": 117,
-        "win_rate": 47.008547008547005,
-        "net_return": -17.108687588138483,
-        "max_drawdown": 18.197931555130474,
-        "expectancy": -0.1589026718946604,
-        "profit_factor": 0.5194246985393906,
-        "stops": 55,
-        "targets": 53
+        "trades": 97,
+        "win_rate": 41.23711340206185,
+        "net_return": -17.526501875251167,
+        "max_drawdown": 18.692423055338182,
+        "expectancy": -0.19687081766239187,
+        "profit_factor": 0.48586646068795714,
+        "stops": 52,
+        "targets": 36
       },
       "out_of_sample": {
-        "trades": 3,
-        "win_rate": 0.0,
-        "net_return": -1.8909294633026152,
-        "max_drawdown": 1.8909294633026152,
-        "expectancy": -0.6343205602109058,
-        "profit_factor": 0.0,
-        "stops": 3,
-        "targets": 0
+        "trades": 11,
+        "win_rate": 18.181818181818183,
+        "net_return": -4.837679989098797,
+        "max_drawdown": 4.901975780433821,
+        "expectancy": -0.4490056938631939,
+        "profit_factor": 0.12013889010818864,
+        "stops": 9,
+        "targets": 1
       },
       "parameters": {
-        "trend_ema": 100,
+        "trend_ema": 50,
         "stop_atr": 1.8,
-        "target_atr": 2.2,
+        "target_atr": 2.6,
         "max_hold": 36
       },
       "selected_on_train": true,
       "grid_candidates_with_12plus_train_trades": 81,
-      "oos_sample_sufficient": false
+      "oos_sample_sufficient": true
     }
   ],
   "errors": []
