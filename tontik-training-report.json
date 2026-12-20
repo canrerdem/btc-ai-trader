@@ -1,24 +1,24 @@
 {
-  "trainedAt": "2026-12-20T01:08:48.159324+00:00",
-  "totalSamples": 7149,
-  "trainSamples": 5176,
-  "testSamples": 1973,
+  "trainedAt": "2026-12-20T06:32:20.557459+00:00",
+  "totalSamples": 7158,
+  "trainSamples": 5181,
+  "testSamples": 1977,
   "datasetSources": {
     "historicalSamples": 9248,
-    "liveSamples": 200
+    "liveSamples": 210
   },
   "chronologicalSplit": "timestamp-grouped 75/25 holdout",
   "status": "REJECTED_CANDIDATE",
   "validation": {
-    "samples": 1973,
-    "accuracy": 0.4987,
-    "balancedAccuracy": 0.5008,
-    "brierScore": 0.2508,
+    "samples": 1977,
+    "accuracy": 0.4982,
+    "balancedAccuracy": 0.5003,
+    "brierScore": 0.2509,
     "confusion": {
-      "tn": 525,
-      "fp": 566,
-      "fn": 423,
-      "tp": 459
+      "tn": 530,
+      "fp": 570,
+      "fn": 422,
+      "tp": 455
     }
   },
   "promoted": false,
