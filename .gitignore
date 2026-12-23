@@ -1,0 +1,15 @@
+# Gizli bilgiler depoya girmesin
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+adbkey*
+*secret*.json
+*credentials*.json
+client_secret*
+token.json
+__pycache__/
+*.pyc
