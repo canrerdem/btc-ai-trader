@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T22:56:02.162439+00:00",
+  "generated_at": "2026-12-25T06:00:29.739519+00:00",
   "symbol": "BTCUSDT",
   "market": "Binance Spot, long-only, no leverage",
   "lookback_days": 180,
@@ -24,14 +24,14 @@
         "targets": 145
       },
       "out_of_sample": {
-        "trades": 28,
-        "win_rate": 39.285714285714285,
-        "net_return": -5.016256728962631,
+        "trades": 30,
+        "win_rate": 43.333333333333336,
+        "net_return": -4.382275014643056,
         "max_drawdown": 6.947738424636045,
-        "expectancy": -0.18211385144245065,
-        "profit_factor": 0.4978977352029088,
+        "expectancy": -0.1477436024213375,
+        "profit_factor": 0.5635634553557788,
         "stops": 14,
-        "targets": 10
+        "targets": 11
       },
       "parameters": {
         "trend_ema": 50,
@@ -59,14 +59,14 @@
         "targets": 53
       },
       "out_of_sample": {
-        "trades": 6,
-        "win_rate": 50.0,
-        "net_return": -0.7272958447205102,
+        "trades": 7,
+        "win_rate": 57.14285714285714,
+        "net_return": -0.15571485938943308,
         "max_drawdown": 1.1499366081322293,
-        "expectancy": -0.12041537915946687,
-        "profit_factor": 0.5856146732629178,
+        "expectancy": -0.020989016886083837,
+        "profit_factor": 0.9157322694623273,
         "stops": 3,
-        "targets": 2
+        "targets": 3
       },
       "parameters": {
         "trend_ema": 100,
