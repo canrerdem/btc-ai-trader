@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T14:57:25.246978+00:00",
+  "updatedAt": "2026-12-26T19:27:32.749268+00:00",
   "description": "Ham sinyal özellikleri ve gerçekleşen ileri dönem getirileri. Tek başına başarı garantisi veya eğitim sonucu değildir.",
-  "recordCount": 450,
+  "recordCount": 460,
   "labeledCount": {
-    "1h": 440,
+    "1h": 450,
     "4h": 440,
-    "24h": 400
+    "24h": 410
   },
   "records": [
     {
@@ -15238,6 +15238,12 @@
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -0.617489,
           "directionCorrect": null
+        },
+        "24h": {
+          "closePrice": 49379.53,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -0.783213,
+          "directionCorrect": null
         }
       }
     },
@@ -15269,6 +15275,12 @@
           "closePrice": 49462.01,
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -1.750326,
+          "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 49379.53,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -1.914162,
           "directionCorrect": false
         }
       }
@@ -15302,6 +15314,12 @@
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -0.777652,
           "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 1575.46,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -0.877061,
+          "directionCorrect": false
         }
       }
     },
@@ -15333,6 +15351,12 @@
           "closePrice": 1577.04,
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -2.057547,
+          "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 1575.46,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -2.155673,
           "directionCorrect": false
         }
       }
@@ -15366,6 +15390,12 @@
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -0.767918,
           "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 466.4,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -0.511945,
+          "directionCorrect": false
         }
       }
     },
@@ -15397,6 +15427,12 @@
           "closePrice": 465.2,
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -1.294292,
+          "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 466.4,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -1.039677,
           "directionCorrect": false
         }
       }
@@ -15430,6 +15466,12 @@
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -1.038118,
           "directionCorrect": null
+        },
+        "24h": {
+          "closePrice": 60.04,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -2.611517,
+          "directionCorrect": null
         }
       }
     },
@@ -15461,6 +15503,12 @@
           "closePrice": 61.01,
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -2.211893,
+          "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 60.04,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -3.766629,
           "directionCorrect": false
         }
       }
@@ -15494,6 +15542,12 @@
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -0.549115,
           "directionCorrect": null
+        },
+        "24h": {
+          "closePrice": 0.8056,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -1.696156,
+          "directionCorrect": null
         }
       }
     },
@@ -15525,6 +15579,12 @@
           "closePrice": 0.815,
           "closeTime": "2026-12-25T19:00:00+00:00",
           "returnPct": -1.830884,
+          "directionCorrect": false
+        },
+        "24h": {
+          "closePrice": 0.8056,
+          "closeTime": "2026-12-26T15:00:00+00:00",
+          "returnPct": -2.963141,
           "directionCorrect": false
         }
       }
@@ -16506,7 +16566,14 @@
         "volumeRatio": 0.62,
         "changePct": 0.3984367847265968
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 49363.49,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": -0.18762,
+          "directionCorrect": null
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|BTCUSDT|4h",
@@ -16525,7 +16592,14 @@
         "volumeRatio": 0.52,
         "changePct": 0.10678389535543342
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 49363.49,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": 0.163647,
+          "directionCorrect": true
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|ETHUSDT|1h",
@@ -16544,7 +16618,14 @@
         "volumeRatio": 0.75,
         "changePct": 0.3094480133691846
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 1577.16,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": -0.093752,
+          "directionCorrect": false
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|ETHUSDT|4h",
@@ -16563,7 +16644,14 @@
         "volumeRatio": 0.61,
         "changePct": 0.39224190163975603
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 1577.16,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": 0.196943,
+          "directionCorrect": true
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|BNBUSDT|1h",
@@ -16582,7 +16670,14 @@
         "volumeRatio": 0.65,
         "changePct": 0.15018236429951148
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 466.3,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": -0.107112,
+          "directionCorrect": false
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|BNBUSDT|4h",
@@ -16601,7 +16696,14 @@
         "volumeRatio": 0.58,
         "changePct": 0.3013344812742069
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 466.3,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": 0.064378,
+          "directionCorrect": true
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|SOLUSDT|1h",
@@ -16620,7 +16722,14 @@
         "volumeRatio": 0.42,
         "changePct": 0.38320559813393995
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 60.13,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": -0.19917,
+          "directionCorrect": true
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|SOLUSDT|4h",
@@ -16639,7 +16748,14 @@
         "volumeRatio": 0.62,
         "changePct": 0.16688918558078747
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 60.13,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": 0.183272,
+          "directionCorrect": null
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|XRPUSDT|1h",
@@ -16658,7 +16774,14 @@
         "volumeRatio": 0.63,
         "changePct": 0.5474679606818578
       },
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "closePrice": 0.8038,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": -0.532112,
+          "directionCorrect": null
+        }
+      }
     },
     {
       "id": "2026-12-26T14:57:02.913002+00:00|XRPUSDT|4h",
@@ -16676,6 +16799,203 @@
         "macdSignal": 0.01126307,
         "volumeRatio": 0.47,
         "changePct": -0.12419274714356998
+      },
+      "outcomes": {
+        "1h": {
+          "closePrice": 0.8038,
+          "closeTime": "2026-12-26T16:00:00+00:00",
+          "returnPct": -0.049739,
+          "directionCorrect": false
+        }
+      }
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|BTCUSDT|1h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "BTCUSDT",
+      "interval": "1h",
+      "entryPrice": 49633.21,
+      "signal": "ALIM İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 63.19,
+        "ema20DistancePct": 0.5055192832938316,
+        "ema50DistancePct": 0.9408037963095195,
+        "macd": 5.03006437,
+        "macdSignal": -22.86380396,
+        "volumeRatio": 0.94,
+        "changePct": 0.4892943204443556
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|BTCUSDT|4h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "BTCUSDT",
+      "interval": "4h",
+      "entryPrice": 49379.53,
+      "signal": "ALIM İZLE",
+      "score": 70,
+      "features": {
+        "rsi": 60.98,
+        "ema20DistancePct": 1.4007505802942077,
+        "ema50DistancePct": 3.6551514679244335,
+        "macd": 754.0115767,
+        "macdSignal": 809.29753502,
+        "volumeRatio": 0.34,
+        "changePct": 0.1961940505052162
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|ETHUSDT|1h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "ETHUSDT",
+      "interval": "1h",
+      "entryPrice": 1583.11,
+      "signal": "ALIM İZLE",
+      "score": 80,
+      "features": {
+        "rsi": 71.34,
+        "ema20DistancePct": 0.4972254152698641,
+        "ema50DistancePct": 0.8456345368301532,
+        "macd": 1.13742888,
+        "macdSignal": -0.0431318,
+        "volumeRatio": 0.7,
+        "changePct": 0.2831551208635208
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|ETHUSDT|4h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "ETHUSDT",
+      "interval": "4h",
+      "entryPrice": 1575.46,
+      "signal": "ALIM İZLE",
+      "score": 70,
+      "features": {
+        "rsi": 54.57,
+        "ema20DistancePct": 1.0514038852920793,
+        "ema50DistancePct": 2.9960038317625948,
+        "macd": 16.80499156,
+        "macdSignal": 17.81990713,
+        "volumeRatio": 0.52,
+        "changePct": 0.08894197171644969
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|BNBUSDT|1h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "BNBUSDT",
+      "interval": "1h",
+      "entryPrice": 468.0,
+      "signal": "ALIM İZLE",
+      "score": 80,
+      "features": {
+        "rsi": 78.26,
+        "ema20DistancePct": 0.45478535439809065,
+        "ema50DistancePct": 0.757011143524533,
+        "macd": 0.42294664,
+        "macdSignal": 0.12168963,
+        "volumeRatio": 0.58,
+        "changePct": 0.30004286326617
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|BNBUSDT|4h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "BNBUSDT",
+      "interval": "4h",
+      "entryPrice": 466.4,
+      "signal": "ALIM İZLE",
+      "score": 70,
+      "features": {
+        "rsi": 56.71,
+        "ema20DistancePct": 1.0227642141203308,
+        "ema50DistancePct": 2.4803252925563513,
+        "macd": 4.33840129,
+        "macdSignal": 4.63101444,
+        "volumeRatio": 0.35,
+        "changePct": 0.08583690987125081
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|SOLUSDT|1h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "SOLUSDT",
+      "interval": "1h",
+      "entryPrice": 60.39,
+      "signal": "ALIM İZLE",
+      "score": 70,
+      "features": {
+        "rsi": 61.5,
+        "ema20DistancePct": 0.12420783509896616,
+        "ema50DistancePct": -0.12561463908589143,
+        "macd": -0.20530515,
+        "macdSignal": -0.25207461,
+        "volumeRatio": 0.6,
+        "changePct": 0.4825291181364433
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|SOLUSDT|4h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "SOLUSDT",
+      "interval": "4h",
+      "entryPrice": 60.04,
+      "signal": "BEKLE",
+      "score": 60,
+      "features": {
+        "rsi": 51.42,
+        "ema20DistancePct": -0.3362929526319225,
+        "ema50DistancePct": 0.986520244092981,
+        "macd": 0.39263435,
+        "macdSignal": 0.57962509,
+        "volumeRatio": 0.27,
+        "changePct": 0.03332222592469236
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|XRPUSDT|1h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "XRPUSDT",
+      "interval": "1h",
+      "entryPrice": 0.8084,
+      "signal": "ALIM İZLE",
+      "score": 90,
+      "features": {
+        "rsi": 59.22,
+        "ema20DistancePct": 0.181438201207329,
+        "ema50DistancePct": 0.37822126364857045,
+        "macd": -0.00154716,
+        "macdSignal": -0.00167661,
+        "volumeRatio": 0.88,
+        "changePct": 0.6223549912870219
+      },
+      "outcomes": {}
+    },
+    {
+      "id": "2026-12-26T19:27:12.900081+00:00|XRPUSDT|4h",
+      "createdAt": "2026-12-26T19:27:12.900081+00:00",
+      "symbol": "XRPUSDT",
+      "interval": "4h",
+      "entryPrice": 0.8056,
+      "signal": "ALIM İZLE",
+      "score": 70,
+      "features": {
+        "rsi": 55.73,
+        "ema20DistancePct": 0.7296271015712508,
+        "ema50DistancePct": 2.413043780877011,
+        "macd": 0.00987944,
+        "macdSignal": 0.01098636,
+        "volumeRatio": 0.24,
+        "changePct": 0.17408604824669105
       },
       "outcomes": {}
     }
