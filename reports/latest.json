@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T19:33:10.244759+00:00",
+  "generated_at": "2026-12-31T06:23:17.784135+00:00",
   "symbol": "BTCUSDT",
   "market": "Binance Spot, long-only, no leverage",
   "lookback_days": 180,
@@ -14,24 +14,24 @@
       "htf_candles": 1259,
       "train_fraction": 70,
       "train": {
-        "trades": 361,
-        "win_rate": 35.73407202216066,
-        "net_return": -62.02007693645682,
-        "max_drawdown": 62.264363973924716,
-        "expectancy": -0.2667492874625603,
-        "profit_factor": 0.27831064425787544,
+        "trades": 358,
+        "win_rate": 35.19553072625698,
+        "net_return": -62.09603930185622,
+        "max_drawdown": 62.25659936989951,
+        "expectancy": -0.26954471615014286,
+        "profit_factor": 0.2766972040431013,
         "stops": 189,
-        "targets": 143
+        "targets": 140
       },
       "out_of_sample": {
-        "trades": 42,
-        "win_rate": 45.23809523809524,
-        "net_return": -6.233064994032411,
+        "trades": 45,
+        "win_rate": 48.888888888888886,
+        "net_return": -5.089441858210774,
         "max_drawdown": 7.246942328503642,
-        "expectancy": -0.1514465171362889,
-        "profit_factor": 0.579819436608249,
+        "expectancy": -0.1143451899806429,
+        "profit_factor": 0.6600948125188664,
         "stops": 21,
-        "targets": 18
+        "targets": 20
       },
       "parameters": {
         "trend_ema": 50,
@@ -49,24 +49,24 @@
       "htf_candles": 1259,
       "train_fraction": 70,
       "train": {
-        "trades": 115,
-        "win_rate": 44.34782608695652,
-        "net_return": -19.991238527767806,
-        "max_drawdown": 19.991238527767806,
-        "expectancy": -0.1924269821664376,
-        "profit_factor": 0.45287583024479994,
-        "stops": 58,
+        "trades": 114,
+        "win_rate": 44.73684210526316,
+        "net_return": -19.465885841614938,
+        "max_drawdown": 19.465885841614938,
+        "expectancy": -0.18839269616105822,
+        "profit_factor": 0.46029976099109854,
+        "stops": 57,
         "targets": 49
       },
       "out_of_sample": {
-        "trades": 11,
-        "win_rate": 45.45454545454545,
-        "net_return": -0.7662262973815448,
-        "max_drawdown": 1.641190909736809,
-        "expectancy": -0.06846799466638986,
-        "profit_factor": 0.7728189870681003,
+        "trades": 13,
+        "win_rate": 61.53846153846154,
+        "net_return": 0.7900972552803864,
+        "max_drawdown": 1.3048681643988898,
+        "expectancy": 0.0619395314171857,
+        "profit_factor": 1.2707129670356787,
         "stops": 5,
-        "targets": 5
+        "targets": 7
       },
       "parameters": {
         "trend_ema": 100,
