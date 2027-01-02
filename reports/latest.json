@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T06:17:28.268527+00:00",
+  "generated_at": "2027-01-02T18:24:00.060726+00:00",
   "symbol": "BTCUSDT",
   "market": "Binance Spot, long-only, no leverage",
   "lookback_days": 180,
@@ -14,13 +14,13 @@
       "htf_candles": 1259,
       "train_fraction": 70,
       "train": {
-        "trades": 352,
-        "win_rate": 34.94318181818182,
-        "net_return": -61.64157778779611,
-        "max_drawdown": 61.80406294151059,
-        "expectancy": -0.2707806029975271,
-        "profit_factor": 0.2740669850907325,
-        "stops": 186,
+        "trades": 350,
+        "win_rate": 35.14285714285714,
+        "net_return": -61.04788769004297,
+        "max_drawdown": 61.34220892694317,
+        "expectancy": -0.267956476138238,
+        "profit_factor": 0.27729827951391833,
+        "stops": 184,
         "targets": 137
       },
       "out_of_sample": {
